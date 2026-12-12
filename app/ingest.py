@@ -15,6 +15,7 @@ from app.utils import (
     chunk_text_weighted,
     clean_text,
     detect_sections,
+    doc_id_from_filename,
     get_pdf_paths,
     is_answerable,
     is_bad_chunk,
@@ -137,6 +138,7 @@ def process_pdf(pdf_path: str) -> list[dict]:
             all_chunks.append({
                 "text": cleaned,
                 "paper": paper,
+                "doc_id": doc_id_from_filename(paper),
                 "section": chunk_info["section"],
                 "weight": chunk_info["weight"],
                 "word_count": len(cleaned.split()),

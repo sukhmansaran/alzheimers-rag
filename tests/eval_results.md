@@ -1,5 +1,54 @@
 # RAG Evaluation Results
 
+## Run: 2026-12-13 — the same table with confidence intervals (13 papers, 163 chunks, 44 questions)
+
+`python -m app.evaluate --retrieval-only` and `python -m app.ablation` (full tables:
+[ablation_results.md](ablation_results.md), per-query data: [ablation_results.json](ablation_results.json)).
+No retrieval change, so the adopted numbers are identical to the 2026-11-04 run: overall MRR@5 0.966,
+hard MRR@5 0.900, hard hit@5 14/15. Labels now match on `doc_id` (preprint DOI) instead of file name.
+
+**With 95% bootstrap CIs (questions resampled):**
+
+| Adopted system | hit@5 | MRR@5 | nDCG@10 | recall@10 |
+|---|---|---|---|---|
+| all (44) | 0.977 [0.932, 1.000] | 0.966 [0.909, 1.000] | 0.968 [0.931, 0.995] | 0.992 [0.977, 1.000] |
+| hard (15) | 0.933 [0.800, 1.000] | 0.900 [0.733, 1.000] | 0.929 [0.831, 1.000] | 1.000 [1.000, 1.000] |
+
+**Each step of the headline progression, paired bootstrap on MRR@5** (Δ [95% CI], p, questions that differ):
+
+| Step | all (44) | hard (15) |
+|---|---|---|
+| Whole progression: MiniLM dense → adopted | +0.138 [+0.061, +0.229] p<0.001 (9) | +0.228 [+0.050, +0.433] p=0.016 (4) |
+| + BM25 on MiniLM | +0.083 [+0.017, +0.159] p=0.009 (9) | +0.100 [−0.039, +0.272] p=0.20 (5) |
+| MiniLM → bge-small (hybrid, old prefix) | +0.028 [−0.011, +0.085] p=0.34 (3) | +0.050 [−0.050, +0.200] p=0.71 (2) |
+| Drop query prefix (bge, dense) | +0.053 [+0.011, +0.110] p=0.034 (4) | +0.122 [+0.000, +0.256] p=0.065 (3) |
+| Drop query prefix (bge, hybrid) | +0.027 [+0.000, +0.076] p=0.26 (2) | +0.078 [+0.000, +0.222] p=0.24 (2) |
+| + BM25 on bge (no prefix) | +0.000 [−0.034, +0.034] p=1.00 (2) | −0.033 [−0.100, +0.000] p=0.71 (1) |
+
+What this says:
+
+1. **The progression as a whole is real; its individual steps are not established.** End to end, the
+   adopted system beats the original on all 44 questions (p<0.001) and on the hard set (p=0.016), but
+   the hard-set win rests on 4 questions. No single step is significant on the hard set.
+2. **BM25 helps MiniLM (overall p=0.009) but adds nothing measurable to bge-small without the prefix**:
+   the two differ on 2 of 44 questions, in opposite directions. bge dense alone scores hard MRR 0.933.
+   Hybrid is kept for exact-term queries (gene/biomarker names) and has not been shown to hurt, but
+   "hybrid helps" is not a claim this set supports for the current model.
+3. **Dropping the query prefix is the clearest single bge gain** (dense: p=0.034 overall).
+4. **One question moves hard MRR by 0.067; the hard CI spans 0.73–1.00.** Steps that change 1–3
+   questions cannot be resolved by this set, which is the case for phase 1 of [PLAN.md](../PLAN.md).
+   With ≤3 differing questions the bootstrap p-value is coarse; read the "differ" count first.
+
+**Rows that do not match the 2026-11-04 table** (that table was assembled by hand; these come from code):
+
+- MiniLM dense hard MRR 0.672 (logged 0.700), bge dense + prefix 0.811 (logged 0.763). The ablation runs
+  MiniLM with no relevance floor (0.55 is on the bge scale) and on the current 163-chunk corpus; the
+  old rows' exact settings were not recorded.
+- MiniLM hybrid + cross-encoder: hard MRR 0.780, hit@5 15/15 (logged 0.689). The cross-encoder now orders
+  candidates and section weights apply on top. Against MiniLM hybrid without it: +0.008, p=0.97, so
+  "the cross-encoder made ranking worse" becomes "made no measurable difference".
+- These numbers favour the adopted system: its floor and prefix choice were tuned on these 44 questions.
+
 ## Run: 2026-11-04 (13 papers, 163 chunks, bge-small + hybrid BM25, phi4-mini)
 
 `python -m app.evaluate`, after: medRxiv banner fix (98 → 164 chunks; two papers had 0),

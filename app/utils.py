@@ -251,3 +251,25 @@ def get_pdf_paths(data_dir: str = DATA_DIR) -> list[str]:
         for f in os.listdir(data_dir)
         if f.lower().endswith(".pdf")
     )
+
+
+# bioRxiv/medRxiv download names: 2026.03.09.710594v1.full.pdf → DOI 10.1101/2026.03.09.710594
+_PREPRINT_NAME = re.compile(r"^(\d{4}\.\d{2}\.\d{2}\.\d{6,8})(?:v\d+)?(?:\.full)?\.pdf$", re.IGNORECASE)
+
+
+def doc_id_from_filename(filename: str) -> str:
+    """Stable paper ID from a file name, independent of version suffix and file layout.
+
+    Preprints get their DOI ("doi:10.1101/..."); anything else falls back to "file:<stem>".
+    Labels in eval_queries.json and retrieval results are keyed on this ID.
+    """
+    name = os.path.basename(filename)
+    m = _PREPRINT_NAME.match(name)
+    if m:
+        return f"doi:10.1101/{m.group(1)}"
+    return f"file:{os.path.splitext(name)[0]}"
+
+
+def doc_id_of(chunk: dict) -> str:
+    """A chunk's paper ID; chunks from indexes built before doc_id existed derive it from the file name."""
+    return chunk.get("doc_id") or doc_id_from_filename(chunk["paper"])

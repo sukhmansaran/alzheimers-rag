@@ -2,7 +2,8 @@
 Production-grade RAG evaluation pipeline.
 
 Measures:
-- Labelled retrieval: hit@k and MRR against papers known to answer each question
+- Labelled retrieval: hit@5, MRR@5, nDCG@10, recall@10 (with bootstrap CIs) against papers known
+  to answer each question
 - Retrieval sanity checks (diversity, score thresholds)
 - Grounding (heuristic: key-term coverage of answer sentences in the context)
 - Citation presence and validity
@@ -14,13 +15,18 @@ Usage:
     python -m app.evaluate --retrieval-only   # labelled retrieval only, no LLM
 """
 import json
+import math
 import os
 import re
 import sys
 import time
 
+import numpy as np
+
 from app.llm import _STOP_WORDS, ask, trim_context
 from app.retrieve import load_retriever, search
+from app.stats import bootstrap_ci
+from app.utils import doc_id_of
 
 # ─────────────────────────────────────────────────────────────
 # TEST QUERIES
@@ -141,50 +147,102 @@ def eval_retrieval(model, index, chunks, k=5):
 # ─────────────────────────────────────────────────────────────
 
 EVAL_QUERIES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "eval_queries.json")
+LEGACY_K = 5   # hit@5 / MRR@5 over chunks: the definition used in every logged run
+DEEP_K = 10    # nDCG@10 / recall@10 over distinct papers
 
 
-def load_labelled_queries(path: str = EVAL_QUERIES_PATH) -> list[dict]:
-    """Return [{"q", "expected": [file-name prefix, ...], "level"}] with paper keys resolved."""
+def load_labelled_queries(path: str = EVAL_QUERIES_PATH, split: str | None = None) -> list[dict]:
+    """Return [{"q", "expected": [doc_id, ...], "level", "slice", "split"}] with paper keys resolved.
+
+    split filters on the optional "split" field ("dev" / "test"); None returns every question.
+    """
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     papers = data["papers"]
-    return [
-        {"q": item["q"], "expected": [papers[key] for key in item["expected"]], "level": item.get("level", "easy")}
+    out = [
+        {
+            "q": item["q"],
+            "expected": [papers[key] for key in item["expected"]],
+            "level": item.get("level", "easy"),
+            "slice": item.get("slice", "legacy"),
+            "split": item.get("split"),
+        }
         for item in data["queries"]
     ]
+    return [x for x in out if split is None or x["split"] == split]
 
 
-def eval_labelled_retrieval(model, index, chunks, k=5, search_fn=search, verbose=True):
-    """hit@k = share of queries with a correct paper in the top k; MRR = mean of 1/rank of the first one.
+def score_ranking(result_doc_ids: list[str], expected: set[str]) -> dict:
+    """Per-query metrics from the doc_ids of returned chunks, in rank order (one entry per chunk).
 
-    Reported overall and per level ("easy" = paper's own terms, "hard" = paraphrased).
+    rank / hit / rr: first chunk from an expected paper within the top LEGACY_K chunks.
+    ndcg / recall: binary relevance over the distinct papers in the top DEEP_K chunks; a query
+    with several expected papers needs all of them for recall 1.
     """
-    queries = load_labelled_queries()
-    stats: dict[str, dict] = {}
+    rank = next((i + 1 for i, d in enumerate(result_doc_ids[:LEGACY_K]) if d in expected), None)
+
+    docs = list(dict.fromkeys(result_doc_ids[:DEEP_K]))
+    dcg = sum(1 / math.log2(i + 2) for i, d in enumerate(docs) if d in expected)
+    idcg = sum(1 / math.log2(i + 2) for i in range(min(len(expected), DEEP_K)))
+    return {
+        "rank": rank,
+        "hit": 1.0 if rank else 0.0,
+        "rr": 1 / rank if rank else 0.0,
+        "ndcg": dcg / idcg if idcg else 0.0,
+        "recall": len(expected & set(docs)) / len(expected) if expected else 0.0,
+    }
+
+
+METRICS = ("hit", "rr", "ndcg", "recall")
+METRIC_LABELS = {
+    "hit": f"hit@{LEGACY_K}", "rr": f"MRR@{LEGACY_K}", "ndcg": f"nDCG@{DEEP_K}", "recall": f"recall@{DEEP_K}",
+}
+
+
+def summarize(per_query: list[dict], ci: bool = True) -> dict:
+    """Mean (and bootstrap CI) of each metric, overall and per level."""
+    groups: dict[str, list[dict]] = {"all": per_query}
+    for r in per_query:
+        groups.setdefault(r["level"], []).append(r)
+    out = {}
+    for key, rows in groups.items():
+        g = {"total": len(rows), "hits": int(sum(r["hit"] for r in rows))}
+        for m in METRICS:
+            vals = [r[m] for r in rows]
+            g[m] = float(np.mean(vals))
+            if ci:
+                g[f"{m}_ci"] = bootstrap_ci(vals)
+        out[key] = g
+    return out
+
+
+def eval_labelled_retrieval(model, index, chunks, k=DEEP_K, search_fn=search, verbose=True,
+                            queries: list[dict] | None = None):
+    """Run every labelled question; return per-query metrics plus summaries.
+
+    hit@5 = share of queries with a correct paper in the top 5 chunks; MRR@5 = mean of 1/rank of
+    the first one. Reported overall and per level ("easy" = paper's own terms, "hard" = paraphrased).
+    """
+    queries = load_labelled_queries() if queries is None else queries
+    per_query = []
     misses = []
 
     for item in queries:
-        results = search_fn(item["q"], model, index, chunks, k=k)
-        rank = next(
-            (i + 1 for i, h in enumerate(results) if h["paper"].startswith(tuple(item["expected"]))),
-            None,
-        )
-        for key in ("all", item["level"]):
-            s = stats.setdefault(key, {"total": 0, "hits": 0, "rr": 0.0})
-            s["total"] += 1
-            if rank:
-                s["hits"] += 1
-                s["rr"] += 1 / rank
-        if not rank:
-            misses.append({"query": item["q"], "got": [h["paper"] for h in results]})
+        results = search_fn(item["q"], model, index, chunks, k=max(k, DEEP_K))
+        got = [doc_id_of(h) for h in results]
+        row = {"q": item["q"], "level": item["level"], **score_ranking(got, set(item["expected"]))}
+        per_query.append(row)
+        if not row["rank"]:
+            misses.append({"query": item["q"], "got": got[:LEGACY_K]})
         if verbose:
-            print(f"{'✅' if rank else '❌'} [{item['level']}] rank={rank or '-'}  {item['q']}")
+            print(f"{'✅' if row['rank'] else '❌'} [{item['level']}] rank={row['rank'] or '-'}  {item['q']}")
 
-    out = {
-        key: {"total": s["total"], "hits": s["hits"], "hit_at_k": s["hits"] / s["total"], "mrr": s["rr"] / s["total"]}
-        for key, s in stats.items()
+    by_level = summarize(per_query)
+    a = by_level["all"]
+    return {
+        "total": a["total"], "hits": a["hits"], "hit_at_k": a["hit"], "mrr": a["rr"],
+        "by_level": by_level, "per_query": per_query, "misses": misses,
     }
-    return {**out["all"], "by_level": out, "misses": misses}
 
 
 # ─────────────────────────────────────────────────────────────
@@ -311,10 +369,12 @@ def main():
 
     model, index, chunks = load_retriever()
 
-    print("\n🎯 LABELLED RETRIEVAL (top 5)")
+    print("\n🎯 LABELLED RETRIEVAL")
     lab = eval_labelled_retrieval(model, index, chunks)
+    print("  (mean [95% bootstrap CI over questions])")
     for level, s in lab["by_level"].items():
-        print(f"  {level:5s} hit@5: {s['hits']}/{s['total']} ({s['hit_at_k']:.0%})  MRR: {s['mrr']:.3f}")
+        cols = "  ".join(f"{METRIC_LABELS[m]} {s[m + '_ci'].fmt()}" for m in METRICS)
+        print(f"  {level:5s} n={s['total']:<3d} {cols}")
     if "--retrieval-only" in sys.argv:
         return
 
@@ -344,7 +404,7 @@ def main():
     print("SUMMARY")
     print("=" * 60)
 
-    print(f"Labelled:  hit@5 {lab['hits']}/{lab['total']}  MRR {lab['mrr']:.3f}")
+    print(f"Labelled:  hit@5 {lab['hits']}/{lab['total']}  MRR@5 {lab['mrr']:.3f}")
     print(f"Retrieval: {ret['good']}/{ret['total']}")
     print(f"Grounded:  {ans['grounded']}/{ans['total']}")
     print(f"Citations: {ans['citations']}/{ans['total']}")
