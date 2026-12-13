@@ -173,6 +173,16 @@
       const meta = document.createElement("span");
       meta.className = "src-meta"; meta.textContent = s.section + " · similarity " + s.score.toFixed(3);
       head.append(num, paper, meta);
+      if (s.cites_retracted && s.cites_retracted.length) {
+        const n = s.cites_retracted.length;
+        const after = s.cites_retracted.filter((c) => c.after_retraction).length;
+        const badge = document.createElement("span");
+        badge.className = "integrity";
+        badge.textContent = `cites ${n} retracted paper${n > 1 ? "s" : ""}` + (after ? ` (${after} after retraction)` : "");
+        badge.title = s.cites_retracted.map((c) => (c.after_retraction ? "[cited after retraction] " : "") +
+          (c.title || (c.doi ? "doi:" + c.doi : "untitled"))).join("\n") + "\n\nCiting retracted work is often critique; check the context.";
+        head.append(badge);
+      }
       if (INTEGRITY_TEXT[s.integrity]) {
         const badge = document.createElement("span");
         badge.className = "integrity" + (s.integrity === "expression_of_concern" ? " concern" : "");

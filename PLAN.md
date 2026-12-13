@@ -76,8 +76,10 @@ that came in through an ordinary citation-sorted search. PubMed's own markers ar
       when a status does)
 - [x] Retracted chunks excluded from LLM context by default; UI/API report "N retracted sources excluded"
       with a link to the notice. Expressions of concern stay in, flagged.
-- [ ] "Cites a retracted paper" shown as a flag (Europe PMC / OpenAlex references), **not** a down-weight
+- [x] "Cites a retracted paper" shown as a flag (Europe PMC references + Retraction Watch), **not** a down-weight
       by default: many citations of retracted work are critiques. Down-weighting only as a measured arm.
+      440/462 papers have reference lists; 36 cite retracted work, 3 after the retraction (e.g. Antioxidants
+      2018 citing a J Cell Sci paper retracted Feb 2017). Lesné 2006 is the most-cited retraction (3 papers).
 - [x] Known cases in a separate test manifest (corpus/integrity_cases.jsonl, 7 papers: 3 Lesné/Aβ*56,
       4 simufilam/PTI-125); the retraction eval adds them to the index in memory. Statuses come from the
       sources: 6 retracted in total, 2 expressions of concern. PTI-125 (Neurobiol Aging 2017) is retracted per

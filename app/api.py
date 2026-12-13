@@ -73,6 +73,13 @@ class QueryRequest(BaseModel):
     k: int = Field(5, ge=1, le=20)
 
 
+class CitedRetraction(BaseModel):
+    title: str | None = None
+    doi: str | None = None
+    notice: str | None = None                 # DOI link of the retraction notice
+    after_retraction: bool | None = None      # citing paper published after the retraction (None: can't tell)
+
+
 class Source(BaseModel):
     rank: int
     paper: str
@@ -82,6 +89,9 @@ class Source(BaseModel):
     excerpt: str  # exact text the LLM was given for this source
     integrity: str = "ok"            # ok | corrected | expression_of_concern (retracted papers are never sources)
     integrity_notice: str | None = None
+    cites_retracted: list[CitedRetraction] = []   # a flag only: citing retracted work is often critique
+
+
 
 
 class ExcludedSource(BaseModel):
@@ -150,6 +160,12 @@ def _to_sources(chunks_used: list[dict]) -> list[Source]:
             excerpt=h["text"],
             integrity=h.get("integrity", "ok"),
             integrity_notice=h.get("integrity_notice"),
+            cites_retracted=[
+                CitedRetraction(title=c.get("title"), doi=c.get("doi"),
+                                after_retraction=c.get("after_retraction"),
+                                notice=f"https://doi.org/{c['notice']}" if c.get("notice") else None)
+                for c in h.get("cites_retracted", [])
+            ],
         )
         for i, h in enumerate(chunks_used)
     ]

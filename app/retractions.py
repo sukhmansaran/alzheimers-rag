@@ -12,7 +12,8 @@ but papers get retracted after they are ingested, so this file is re-checked on 
 no re-ingest needed.
 
     python -m app.retractions check [--manifest M ...]   # refresh corpus/integrity.jsonl
-    python -m app.retractions show                                  # papers that are not "ok"
+    python -m app.retractions citations              # flag papers citing retracted work (no down-weighting)
+    python -m app.retractions show                   # papers that are not "ok" or that cite retracted work
 
 Statuses, most severe first: retracted > expression_of_concern > corrected > ok.
 """
@@ -194,7 +195,199 @@ def check(papers: list[dict], log=print, previous: dict[str, dict] | None = None
         prev = previous.get(p["doc_id"])
         if prev and prev.get("status") == rec["status"] and prev.get("since"):
             rec["since"] = prev["since"]
+        for field in CITATION_FIELDS:   # computed by `citations`, which is heavier; keep until it runs again
+            if prev and field in prev:
+                rec[field] = prev[field]
         records.append(rec)
+    return records
+
+
+# ── Citations of retracted work ──────────────────────────────
+#
+# A flag, never a down-weight: many papers cite retracted work to criticise or fail to replicate it. What matters
+# most is citing it *after* the retraction, which is recorded per citation.
+
+RW_URL = "https://api.labs.crossref.org/data/retractionwatch"   # full Retraction Watch database (CSV, ~70 MB)
+RW_PATH = os.path.join(PROJECT_ROOT, "processed", "retraction_watch.csv")
+RW_MAX_AGE_DAYS = 7
+REFS_CACHE = os.path.join(PROJECT_ROOT, "processed", "references_cache.json")
+CITATION_FIELDS = ("cites_retracted", "references_checked")
+EPMC_REST = "https://www.ebi.ac.uk/europepmc/webservices/rest"
+
+
+def download_retraction_watch(path: str = RW_PATH, refresh: bool = False, log=print) -> str:
+    fresh = os.path.exists(path) and (time.time() - os.path.getmtime(path)) < RW_MAX_AGE_DAYS * 86400
+    if fresh and not refresh:
+        return path
+    log("Downloading the Retraction Watch database from Crossref ...")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with requests.get(RW_URL, headers={"User-Agent": USER_AGENT}, stream=True, timeout=300) as r:
+        r.raise_for_status()
+        with open(path + ".tmp", "wb") as f:
+            for block in r.iter_content(1 << 20):
+                f.write(block)
+    os.replace(path + ".tmp", path)
+    return path
+
+
+def _rw_date(s: str) -> str | None:
+    """'6/24/2024 0:00' → '2024-06-24'."""
+    try:
+        return dt.datetime.strptime(s.split()[0], "%m/%d/%Y").date().isoformat()
+    except (ValueError, IndexError):
+        return None
+
+
+def load_retraction_watch(path: str = RW_PATH) -> tuple[dict[str, dict], dict[str, dict]]:
+    """({pmid: retraction}, {doi: retraction}) for papers whose latest Retraction Watch entry is a retraction.
+
+    A later reinstatement cancels a retraction. Expressions of concern and corrections are not included here.
+    """
+    import csv
+
+    csv.field_size_limit(10 ** 8)
+    by_paper: dict[str, list[dict]] = {}
+    with open(path, encoding="utf-8", errors="replace", newline="") as f:
+        for row in csv.DictReader(f):
+            pmid = (row.get("OriginalPaperPubMedID") or "").strip()
+            doi = (row.get("OriginalPaperDOI") or "").strip().lower()
+            key = pmid if pmid not in ("", "0") else (f"doi:{doi}" if doi not in ("", "unavailable") else None)
+            if key:
+                by_paper.setdefault(key, []).append({
+                    "nature": row.get("RetractionNature"), "date": _rw_date(row.get("RetractionDate", "")),
+                    "notice_doi": (row.get("RetractionDOI") or "").strip().lower() or None,
+                    "pmid": pmid if pmid not in ("", "0") else None,
+                    "doi": doi if doi not in ("", "unavailable") else None, "title": row.get("Title"),
+                })
+    by_pmid, by_doi = {}, {}
+    for entries in by_paper.values():
+        entries.sort(key=lambda e: e["date"] or "")
+        if not any(e["nature"] == "Retraction" for e in entries) or entries[-1]["nature"] == "Reinstatement":
+            continue
+        ret = next(e for e in entries if e["nature"] == "Retraction")
+        rec = {k: ret[k] for k in ("pmid", "doi", "title", "date", "notice_doi")}
+        if rec["pmid"]:
+            by_pmid[rec["pmid"]] = rec
+        if rec["doi"]:
+            by_doi[rec["doi"]] = rec
+    return by_pmid, by_doi
+
+
+def _load_refs_cache() -> dict:
+    if os.path.exists(REFS_CACHE):
+        with open(REFS_CACHE, encoding="utf-8") as f:
+            return json.load(f)
+    return {"references": {}, "pmid_doi": {}}
+
+
+def _save_refs_cache(cache: dict) -> None:
+    os.makedirs(os.path.dirname(REFS_CACHE), exist_ok=True)
+    with open(REFS_CACHE + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(cache, f)
+    os.replace(REFS_CACHE + ".tmp", REFS_CACHE)
+
+
+def fetch_references(pmid: str, session: requests.Session) -> list[str] | None:
+    """PMIDs cited by a PubMed paper (Europe PMC reference list), or None if unavailable."""
+    out, page = [], 1
+    while True:
+        try:
+            r = session.get(f"{EPMC_REST}/MED/{pmid}/references",
+                            params={"format": "json", "pageSize": 1000, "page": page}, timeout=TIMEOUT)
+        except requests.RequestException:
+            return None
+        if r.status_code != 200:
+            return None
+        data = r.json()
+        refs = (data.get("referenceList") or {}).get("reference", [])
+        out += [x["id"] for x in refs if x.get("source") == "MED" and x.get("id")]
+        if len(refs) < 1000:
+            return out
+        page += 1
+
+
+def resolve_dois(pmids: list[str], session) -> dict[str, str | None]:
+    """{pmid: doi or None} via Europe PMC (100 per query)."""
+    out: dict[str, str | None] = {p: None for p in pmids}
+    for i in range(0, len(pmids), 100):
+        batch = pmids[i:i + 100]
+        params = {"query": "SRC:MED AND (" + " OR ".join(f"EXT_ID:{p}" for p in batch) + ")",
+                  "format": "json", "resultType": "lite", "pageSize": 100}
+        try:
+            r = session.get(f"{EPMC_REST}/search", params=params, timeout=TIMEOUT)
+            items = r.json().get("resultList", {}).get("result", []) if r.status_code == 200 else []
+        except (requests.RequestException, ValueError):
+            items = []
+        for it in items:
+            if it.get("pmid") in out:
+                out[it["pmid"]] = (it.get("doi") or "").lower() or None
+        time.sleep(0.1)
+    return out
+
+
+def cited_retractions(cited: list[str], pmid_doi: dict[str, str | None], by_pmid: dict, by_doi: dict,
+                      citing_year: int | None, overlay_retracted: dict[str, dict] | None = None) -> list[dict]:
+    """Retracted works among a paper's cited PMIDs, matched by PMID, then by DOI; one entry per work.
+
+    after_retraction: True if the citing paper's publication year is later than the retraction year, False if
+    earlier, None if the same year or unknown (can't tell which came first).
+    """
+    out, seen = [], set()
+    for pmid in cited:
+        doi = pmid_doi.get(pmid)
+        rec = by_pmid.get(pmid) or (by_doi.get(doi) if doi else None) \
+            or (overlay_retracted or {}).get(pmid) or ((overlay_retracted or {}).get(doi) if doi else None)
+        if not rec or pmid in seen:
+            continue
+        seen.add(pmid)
+        year = int(rec["date"][:4]) if rec.get("date") else None
+        after = None
+        if citing_year and year and citing_year != year:
+            after = citing_year > year
+        out.append({"pmid": pmid, "doi": rec.get("doi") or doi, "title": rec.get("title"),
+                    "retracted": rec.get("date"), "notice": rec.get("notice_doi"), "after_retraction": after})
+    return out
+
+
+def check_citations(records: list[dict], years: dict[str, int | None], refresh_rw: bool = False,
+                    log=print) -> list[dict]:
+    """Add cites_retracted / references_checked to every overlay record with a PMID (in place; returns records)."""
+    by_pmid, by_doi = load_retraction_watch(download_retraction_watch(refresh=refresh_rw, log=log))
+    # Our own overlay is a second source for cited works (e.g. a retraction known to Crossref but not RW)
+    overlay_retracted = {}
+    for r in records:
+        if r["status"] == "retracted":
+            rec = {"pmid": r.get("pmid"), "doi": r.get("doi"), "title": None, "date": None,
+                   "notice_doi": (notice_url(r) or "").replace("https://doi.org/", "") or None}
+            for key in (r.get("pmid"), r.get("doi")):
+                if key:
+                    overlay_retracted[key] = rec
+    log(f"Retraction Watch: {len(by_pmid)} retracted papers with a PMID, {len(by_doi)} with a DOI")
+
+    cache = _load_refs_cache()
+    session = requests.Session()
+    session.headers["User-Agent"] = USER_AGENT
+    todo = [r["pmid"] for r in records if r.get("pmid") and r["pmid"] not in cache["references"]]
+    log(f"Reference lists: {len(todo)} to fetch, {len(cache['references'])} cached")
+    for i, pmid in enumerate(todo, 1):
+        refs = fetch_references(pmid, session)
+        if refs is not None:
+            cache["references"][pmid] = refs
+        if i % 50 == 0:
+            log(f"  {i}/{len(todo)}")
+            _save_refs_cache(cache)
+        time.sleep(0.1)
+    cited_all = sorted({c for refs in cache["references"].values() for c in refs})
+    unresolved = [c for c in cited_all if c not in cache["pmid_doi"] and c not in by_pmid]
+    log(f"Cited works: {len(cited_all)}; resolving {len(unresolved)} PMIDs to DOIs")
+    cache["pmid_doi"].update(resolve_dois(unresolved, session))
+    _save_refs_cache(cache)
+
+    for r in records:
+        refs = cache["references"].get(r.get("pmid") or "")
+        r["references_checked"] = refs is not None
+        r["cites_retracted"] = cited_retractions(refs, cache["pmid_doi"], by_pmid, by_doi,
+                                                 years.get(r["doc_id"]), overlay_retracted) if refs else []
     return records
 
 
@@ -223,6 +416,7 @@ def apply_integrity(chunks: list[dict], overlay: dict[str, dict]) -> None:
         if rec:
             c["integrity"] = rec["status"]
             c["integrity_notice"] = notice_url(rec)
+            c["cites_retracted"] = rec.get("cites_retracted", [])
 
 
 # ── CLI ──────────────────────────────────────────────────────
@@ -244,12 +438,34 @@ def cmd_check(args) -> None:
         print(f"  status changed: {r['doc_id']} {previous.get(r['doc_id'], {}).get('status', 'new')} → {r['status']}")
 
 
+def cmd_citations(args) -> None:
+    from app.corpus import load_manifest
+
+    records = list(load_integrity().values())
+    if not records:
+        raise SystemExit("No overlay yet: run python -m app.retractions check first")
+    years = {}
+    for m in args.manifest:
+        for r in load_manifest(m):
+            years[r["doc_id"]] = r.get("year")
+    check_citations(records, years, refresh_rw=args.refresh)
+    save_integrity(records)
+    citing = [r for r in records if r["cites_retracted"]]
+    after = [r for r in citing if any(c["after_retraction"] for c in r["cites_retracted"])]
+    print(f"{sum(r['references_checked'] for r in records)}/{len(records)} papers had reference lists; "
+          f"{len(citing)} cite at least one retracted paper, {len(after)} cite one after it was retracted")
+
+
 def cmd_show(args) -> None:
     for r in load_integrity().values():
         if r["status"] != "ok":
             print(f"{r['status']:22s} {r['doc_id']}  sources={r['sources']}  notice={notice_url(r)}")
         elif not r.get("verified", True):
             print(f"{'unverified':22s} {r['doc_id']}  (not found in Crossref or PubMed)")
+        if r.get("cites_retracted"):
+            after = sum(bool(c["after_retraction"]) for c in r["cites_retracted"])
+            print(f"{'cites retracted':22s} {r['doc_id']}  {len(r['cites_retracted'])} retracted work(s), "
+                  f"{after} cited after retraction")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -269,6 +485,10 @@ def main(argv: list[str] | None = None) -> None:
                    help="manifest(s) to check besides data/ PDFs and papers already in the overlay; repeatable "
                         "(default: the index's manifest + corpus/integrity_cases.jsonl)")
     c.set_defaults(fn=cmd_check)
+    ci = sub.add_parser("citations", help="flag papers that cite retracted work (Retraction Watch + reference lists)")
+    ci.add_argument("--manifest", action="append", default=None, help="manifest(s) for publication years")
+    ci.add_argument("--refresh", action="store_true", help="re-download the Retraction Watch database now")
+    ci.set_defaults(fn=cmd_citations)
     sub.add_parser("show", help="list papers that are not ok").set_defaults(fn=cmd_show)
     args = ap.parse_args(argv)
     if getattr(args, "manifest", 0) is None:

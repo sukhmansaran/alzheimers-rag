@@ -101,12 +101,17 @@ because papers get retracted after they are ingested; it is read when the index 
 ```bash
 python -m app.retractions check    # refresh corpus/integrity.jsonl (Crossref + PubMed); prints any status changes
 python -m app.retractions show     # papers that are retracted, under an expression of concern, corrected, or unverified
+python -m app.retractions citations  # which papers cite retracted work (Retraction Watch + Europe PMC reference lists)
 ```
 
 - **Retracted** papers never reach results or the LLM. The API returns them in `excluded_retracted` (title and a link to
   the retraction notice) and the web UI says "N retracted papers were relevant but withheld".
 - **Expression of concern**: kept, labelled in the LLM's context and flagged in the UI. **Corrected**: flagged.
 - When the sources disagree, the worse status wins and the disagreement is recorded.
+- **Cites a retracted paper**: a flag on the source, never a down-weight, because citing retracted work is often
+  critique. Each cited retraction records whether the citing paper came out *after* the retraction. On v2 + the
+  integrity cases, 440 of 462 papers have reference lists; 36 cite at least one retracted paper, 3 after it was retracted.
+  The weekly workflow does not run this (about 450 reference-list calls); run it when the corpus changes.
 - `python -m app.evaluate` queries every retracted or concern-flagged paper by its own title: a retracted paper
   reaching the results, or a flagged one returned without its flag, is a hard failure. It runs over the index plus
   `corpus/integrity_cases.jsonl` (Lesné Aβ*56 and simufilam/PTI-125 papers, added in memory, never ingested). Their

@@ -40,6 +40,7 @@ def test_query_success(client, monkeypatch):
     assert body["sources"][0] == {
         "rank": 1, "paper": "paper.pdf", "section": "Results", "score": 0.8123, "snippet": "Plasma p-tau217",
         "excerpt": "Plasma p-tau217 predicted amyloid positivity.", "integrity": "ok", "integrity_notice": None,
+        "cites_retracted": [],
     }
     assert body["excluded_retracted"] == []
 

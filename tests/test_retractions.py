@@ -169,3 +169,49 @@ def test_integrity_cases_are_added_in_memory_only(tmp_path, monkeypatch):
     assert n == 1                                    # doi:good is already in the index → skipped
     assert aug.ntotal == n_before + 1 and index.ntotal == n_before
     assert aug_chunks[-1]["integrity"] == "retracted" and len(chunks) == 3
+
+
+RW_CSV = (
+    "Record ID,Title,RetractionDate,RetractionDOI,OriginalPaperDOI,OriginalPaperPubMedID,RetractionNature\n"
+    "1,Aβ*56 paper,7/14/2022 0:00,10.1038/nature04533,10.1038/nature04533,16541076,Expression of concern\n"
+    "2,Aβ*56 paper,6/24/2024 0:00,10.1038/s41586-024-07691-8,10.1038/nature04533,16541076,Retraction\n"
+    "3,DOI-only paper,1/5/2019 0:00,10.1/notice,10.1/RETRACTED,,Retraction\n"
+    "4,Reinstated,1/1/2018 0:00,10.2/n,10.2/x,555,Retraction\n"
+    "5,Reinstated,1/1/2020 0:00,10.2/r,10.2/x,555,Reinstatement\n"
+    "6,Concern only,1/1/2021 0:00,10.3/n,10.3/y,777,Expression of concern\n"
+)
+
+
+def test_load_retraction_watch_keeps_live_retractions_only(tmp_path):
+    from app.retractions import load_retraction_watch
+    p = tmp_path / "rw.csv"
+    p.write_text(RW_CSV, encoding="utf-8")
+    by_pmid, by_doi = load_retraction_watch(str(p))
+    assert set(by_pmid) == {"16541076"}                       # reinstated and concern-only excluded
+    assert by_pmid["16541076"]["date"] == "2024-06-24"
+    assert by_pmid["16541076"]["notice_doi"] == "10.1038/s41586-024-07691-8"
+    assert set(by_doi) == {"10.1038/nature04533", "10.1/retracted"}
+
+
+def test_cited_retractions_matches_pmid_then_doi_and_dates_citations(tmp_path):
+    from app.retractions import cited_retractions, load_retraction_watch
+    p = tmp_path / "rw.csv"
+    p.write_text(RW_CSV, encoding="utf-8")
+    by_pmid, by_doi = load_retraction_watch(str(p))
+    cited = ["16541076", "999", "16541076", "1"]
+    out = cited_retractions(cited, {"999": "10.1/retracted", "1": None}, by_pmid, by_doi, citing_year=2019)
+    assert [c["pmid"] for c in out] == ["16541076", "999"]    # deduplicated; DOI match for 999
+    assert out[0]["after_retraction"] is False                # cited 2019, retracted 2024
+    assert out[1]["after_retraction"] is None                 # same year: can't tell
+    later = cited_retractions(["16541076"], {}, by_pmid, by_doi, citing_year=2025)
+    assert later[0]["after_retraction"] is True
+
+
+def test_status_recheck_keeps_citation_fields(monkeypatch):
+    import app.retractions as rt
+    monkeypatch.setattr(rt, "fetch_crossref", lambda dois, log=None: {"a": []})
+    monkeypatch.setattr(rt, "fetch_pubmed", lambda pmids: {})
+    prev = {"doi:a": {"status": "ok", "since": "2026-01-01", "references_checked": True,
+                      "cites_retracted": [{"pmid": "1"}]}}
+    rec = rt.check([{"doc_id": "doi:a", "doi": "a"}], log=lambda *a: None, previous=prev)[0]
+    assert rec["cites_retracted"] == [{"pmid": "1"}] and rec["references_checked"] is True
