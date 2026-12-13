@@ -8,6 +8,7 @@ and an off-topic probe set; see tests/eval_results.md.
 """
 import json
 import os
+from dataclasses import dataclass
 
 import faiss
 import numpy as np
@@ -16,6 +17,8 @@ from sentence_transformers import SentenceTransformer
 
 from app.bm25 import BM25
 from app.ingest import CHUNKS_PATH, EMBED_MODEL, INDEX_META_PATH, INDEX_PATH, QUERY_INSTRUCTION
+from app.retractions import apply_integrity, load_integrity
+from app.utils import doc_id_of
 
 load_dotenv()
 HF_TOKEN = os.environ.get("HF_TOKEN", None)
@@ -45,6 +48,28 @@ DEDUP_THRESHOLD = 0.95  # cosine similarity above this = duplicate
 SKIP_SECTIONS = {"References", "Acknowledgments", "Preamble", "Keywords"}
 
 
+@dataclass(frozen=True)
+class RetrievalConfig:
+    """Knobs the ablation varies. The defaults are the adopted production pipeline.
+
+    query_prefix is prepended to the dense query only (the old "Alzheimer's disease research: "
+    prefix, removed because it pulled off-topic questions toward the corpus).
+    reranker: optional CrossEncoder; when set, candidates are ordered by its score instead of
+    by fusion, then section weights, filters, dedup and diversify apply as usual.
+    exclude_retracted drops chunks whose integrity status (corpus/integrity.jsonl, applied at load) is
+    "retracted"; search_with_integrity reports which ones would otherwise have been returned.
+    """
+    hybrid: bool = True
+    query_instruction: str = QUERY_INSTRUCTION
+    query_prefix: str = ""
+    min_score: float = MIN_SCORE
+    reranker: object | None = None
+    exclude_retracted: bool = True   # retracted papers never reach results or the LLM (see app/retractions.py)
+
+
+DEFAULT_CONFIG = RetrievalConfig()
+
+
 def load_retriever():
     """Load model, index, and chunks once."""
     for path in (INDEX_PATH, CHUNKS_PATH, INDEX_META_PATH):
@@ -63,6 +88,9 @@ def load_retriever():
     index = faiss.read_index(INDEX_PATH)
     with open(CHUNKS_PATH, "r", encoding="utf-8") as f:
         chunks = json.load(f)
+    for c in chunks:  # indexes built before doc_id existed
+        c.setdefault("doc_id", doc_id_of(c))
+    apply_integrity(chunks, load_integrity())  # live retraction status; the corpus itself stays frozen
     if index.ntotal != len(chunks):
         raise RuntimeError(
             f"Index has {index.ntotal} vectors but chunks.json has {len(chunks)} chunks — "
@@ -84,23 +112,26 @@ def _bm25_for(chunks: list[dict]) -> BM25:
     return _bm25_cache[1]
 
 
-def _encode_query(query: str, model) -> np.ndarray:
-    q = model.encode([QUERY_INSTRUCTION + query], convert_to_numpy=True).astype(np.float32)
+def _encode_query(query: str, model, config: RetrievalConfig = DEFAULT_CONFIG) -> np.ndarray:
+    text = config.query_instruction + config.query_prefix + query
+    q = model.encode([text], convert_to_numpy=True).astype(np.float32)
     faiss.normalize_L2(q)
     return q
 
 
-def _hybrid_candidates(query: str, model, index, chunks) -> list[dict]:
-    """Union of dense and BM25 top candidates, each with cosine score and fused RRF score."""
-    q = _encode_query(query, model)
+def _hybrid_candidates(query: str, model, index, chunks, config: RetrievalConfig = DEFAULT_CONFIG) -> list[dict]:
+    """Union of dense and (if hybrid) BM25 top candidates, each with cosine score and fused RRF score."""
+    q = _encode_query(query, model, config)
     _, dense_ids = index.search(q, min(CANDIDATES, index.ntotal))
     dense_rank = [int(i) for i in dense_ids[0] if i >= 0]
+    rankings = [dense_rank]
 
-    bm = _bm25_for(chunks).scores(query)
-    bm_rank = [i for i in np.argsort(bm)[::-1][:CANDIDATES] if bm[i] > 0]
+    if config.hybrid:
+        bm = _bm25_for(chunks).scores(query)
+        rankings.append([i for i in np.argsort(bm)[::-1][:CANDIDATES] if bm[i] > 0])
 
     fused: dict[int, float] = {}
-    for ranking in (dense_rank, bm_rank):
+    for ranking in rankings:
         for r, i in enumerate(ranking):
             fused[int(i)] = fused.get(int(i), 0.0) + 1 / (RRF_K + r + 1)
 
@@ -114,6 +145,17 @@ def _hybrid_candidates(query: str, model, index, chunks) -> list[dict]:
         c["snippet"] = c["text"][:200]
         c["index_id"] = i  # row in the FAISS index, reused by dedup
         results.append(c)
+    return results
+
+
+def _cross_encoder_order(query: str, results: list[dict], reranker) -> list[dict]:
+    """Replace each candidate's fused score with an RRF-style score from the cross-encoder's order,
+    so section weighting in rerank() applies on the same scale as without it."""
+    if not results:
+        return results
+    scores = reranker.predict([(query, r["text"]) for r in results])
+    for r_pos, i in enumerate(np.argsort(scores)[::-1]):
+        results[int(i)]["rrf"] = 1 / (RRF_K + r_pos + 1)
     return results
 
 
@@ -156,11 +198,11 @@ def _dedup_by_embedding(results: list[dict], index) -> list[dict]:
 
 
 def diversify(results: list[dict], max_per_paper: int = 2) -> list[dict]:
-    """Limit chunks per paper to ensure source diversity."""
+    """Limit chunks per paper (by doc_id) to ensure source diversity."""
     seen: dict[str, int] = {}
     final = []
     for r in results:
-        p = r["paper"]
+        p = doc_id_of(r)
         if seen.get(p, 0) < max_per_paper:
             final.append(r)
             seen[p] = seen.get(p, 0) + 1
@@ -179,20 +221,39 @@ def _is_good_hit(text: str) -> bool:
     return len(text.split()) > 50 and text.lower().count("et al") <= MAX_ET_AL
 
 
-def search(query: str, model, index, chunks, k: int = 5) -> list[dict]:
-    """Full pipeline: hybrid candidates → rerank → relevance/quality filter → dedup → diversify → top-k.
+def _finish(filtered: list[dict], index, k: int) -> list[dict]:
+    diverse = diversify(_dedup_by_embedding(filtered, index))[:k]
+    for i, r in enumerate(diverse):
+        r["rank"] = i + 1
+    return diverse
+
+
+def search_with_integrity(query: str, model, index, chunks, k: int = 5,
+                          config: RetrievalConfig = DEFAULT_CONFIG) -> tuple[list[dict], list[dict]]:
+    """search(), plus the retracted papers that were withheld: [{doc_id, paper, notice}] for every retracted
+    paper that would have been in the top k without exclusion."""
+    candidates = _hybrid_candidates(query, model, index, chunks, config)
+    if config.reranker is not None:
+        candidates = _cross_encoder_order(query, candidates, config.reranker)
+    ranked = rerank(candidates)
+
+    filtered = [r for r in ranked if r["score"] >= config.min_score and _is_good_hit(r["text"])]
+    if not config.exclude_retracted:
+        return _finish(filtered, index, k), []
+
+    allowed = [r for r in filtered if r.get("integrity") != "retracted"]
+    would_have = [dict(r) for r in _finish(filtered, index, k) if r.get("integrity") == "retracted"]
+    excluded = list({r["doc_id"]: {"doc_id": r["doc_id"], "paper": r.get("title") or r["paper"],
+                                   "notice": r.get("integrity_notice")} for r in would_have}.values())
+    return _finish(allowed, index, k), excluded
+
+
+def search(query: str, model, index, chunks, k: int = 5, config: RetrievalConfig = DEFAULT_CONFIG) -> list[dict]:
+    """Full pipeline: hybrid candidates → rerank → relevance/quality filter → (drop retracted) → dedup
+    → diversify → top-k.
 
     Filtering runs before dedup/diversify so a low-quality chunk can't claim a
     dedup or per-paper slot and then be discarded, taking good chunks with it.
-    Returns [] when nothing clears MIN_SCORE (e.g. off-topic questions).
+    Returns [] when nothing clears the relevance floor (e.g. off-topic questions).
     """
-    ranked = rerank(_hybrid_candidates(query, model, index, chunks))
-
-    filtered = [r for r in ranked if r["score"] >= MIN_SCORE and _is_good_hit(r["text"])]
-
-    deduped = _dedup_by_embedding(filtered, index)
-    diverse = diversify(deduped)
-
-    for i, r in enumerate(diverse[:k]):
-        r["rank"] = i + 1
-    return diverse[:k]
+    return search_with_integrity(query, model, index, chunks, k, config)[0]

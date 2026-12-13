@@ -1,0 +1,62 @@
+name: Retraction check
+
+# Weekly: re-check every corpus paper against Crossref (publisher notices + Retraction Watch) and PubMed.
+# corpus/integrity.jsonl only changes when a paper's status changes; if it does, a pull request is opened.
+# Requires the repository setting "Allow GitHub Actions to create and approve pull requests".
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: integrity
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        # The checker needs only requests (it never imports the embedding stack)
+        run: pip install "requests==2.34.2"
+
+      - name: Re-check retraction status
+        run: python -m app.retractions check --manifest corpus/v2.jsonl --manifest corpus/integrity_cases.jsonl
+
+      - name: Open a pull request if any status changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- corpus/integrity.jsonl; then
+            echo "No status changes."
+            exit 0
+          fi
+          branch="integrity/$(date -u +%Y-%m-%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add corpus/integrity.jsonl
+          git commit -m "Retraction status changed ($(date -u +%Y-%m-%d))"
+          git push origin "$branch"
+          {
+            echo "The weekly retraction check found status changes:"
+            echo
+            echo '```'
+            python -m app.retractions show
+            echo '```'
+            echo
+            echo "Retracted papers are withheld from results as soon as this is merged (no re-ingest needed)."
+          } > body.md
+          gh pr create --title "Retraction status changed ($(date -u +%Y-%m-%d))" --body-file body.md

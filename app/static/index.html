@@ -54,6 +54,13 @@
   .src-paper { font-weight: 600; word-break: break-all; }
   .src-meta { color: var(--muted); font-size: .85rem; }
   .excerpt { margin: 6px 0 0; font-size: .92rem; color: var(--text); }
+  .integrity { font-size: .75rem; padding: 1px 8px; border-radius: 999px; background: var(--warn-bg);
+               color: var(--warn-text); }
+  .integrity.concern { background: var(--err-bg); color: var(--err-text); font-weight: 600; }
+  .integrity a, .withheld a { color: inherit; }
+  .withheld { background: var(--err-bg); color: var(--err-text); border-radius: 8px; padding: 10px 12px;
+              margin-bottom: 12px; font-size: .9rem; }
+  .withheld ul { margin: 4px 0 0; padding-left: 20px; }
   .hidden { display: none; }
   .cursor::after { content: "▍"; animation: blink 1s steps(1) infinite; color: var(--muted); }
   @keyframes blink { 50% { opacity: 0; } }
@@ -85,6 +92,7 @@
     </div>
     <div class="panel">
       <h2>Sources (exact excerpts the model was given)</h2>
+      <div id="withheld" class="withheld hidden"></div>
       <div id="sources"></div>
     </div>
   </section>
@@ -111,7 +119,7 @@
   function reset() {
     $("error").classList.add("hidden");
     $("result").classList.remove("hidden");
-    for (const id of ["meta", "warnings", "disclaimer"]) $(id).classList.add("hidden");
+    for (const id of ["meta", "warnings", "disclaimer", "withheld"]) $(id).classList.add("hidden");
     answerEl.textContent = "";
     sourcesEl.textContent = "";
   }
@@ -120,6 +128,32 @@
     $("error").textContent = msg;
     $("error").classList.remove("hidden");
   }
+
+  function link(href, text) {
+    const a = document.createElement("a");
+    a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = text;
+    return a;
+  }
+
+  function renderWithheld(excluded) {
+    const box = $("withheld");
+    box.replaceChildren();
+    if (!excluded || !excluded.length) return;
+    const n = excluded.length;
+    box.append(document.createTextNode(
+      `${n} retracted paper${n > 1 ? "s were" : " was"} relevant but withheld from this answer:`));
+    const ul = document.createElement("ul");
+    for (const e of excluded) {
+      const li = document.createElement("li");
+      li.append(document.createTextNode(e.paper + " "));
+      if (e.notice) li.append(link(e.notice, "(retraction notice ↗)"));
+      ul.append(li);
+    }
+    box.append(ul);
+    box.classList.remove("hidden");
+  }
+
+  const INTEGRITY_TEXT = { expression_of_concern: "expression of concern", corrected: "corrected" };
 
   function renderSources(sources) {
     if (!sources.length) {
@@ -139,6 +173,23 @@
       const meta = document.createElement("span");
       meta.className = "src-meta"; meta.textContent = s.section + " · similarity " + s.score.toFixed(3);
       head.append(num, paper, meta);
+      if (s.cites_retracted && s.cites_retracted.length) {
+        const n = s.cites_retracted.length;
+        const after = s.cites_retracted.filter((c) => c.after_retraction).length;
+        const badge = document.createElement("span");
+        badge.className = "integrity";
+        badge.textContent = `cites ${n} retracted paper${n > 1 ? "s" : ""}` + (after ? ` (${after} after retraction)` : "");
+        badge.title = s.cites_retracted.map((c) => (c.after_retraction ? "[cited after retraction] " : "") +
+          (c.title || (c.doi ? "doi:" + c.doi : "untitled"))).join("\n") + "\n\nCiting retracted work is often critique; check the context.";
+        head.append(badge);
+      }
+      if (INTEGRITY_TEXT[s.integrity]) {
+        const badge = document.createElement("span");
+        badge.className = "integrity" + (s.integrity === "expression_of_concern" ? " concern" : "");
+        if (s.integrity_notice) badge.append(link(s.integrity_notice, INTEGRITY_TEXT[s.integrity] + " ↗"));
+        else badge.textContent = INTEGRITY_TEXT[s.integrity];
+        head.append(badge);
+      }
       const ex = document.createElement("p");
       ex.className = "excerpt"; ex.textContent = s.excerpt;
       card.append(head, ex);
@@ -227,7 +278,9 @@
           buf = buf.slice(nl + 1);
           if (!line) continue;
           const ev = JSON.parse(line);
-          if (ev.type === "sources") { nSources = ev.sources.length; renderSources(ev.sources); }
+          if (ev.type === "sources") {
+            nSources = ev.sources.length; renderSources(ev.sources); renderWithheld(ev.excluded_retracted);
+          }
           else if (ev.type === "token") { text += ev.text; answerEl.textContent = text; }
           else if (ev.type === "done") { linkCitations(text, nSources); renderDone(ev); }
           else if (ev.type === "error") { throw new Error(ev.detail); }

@@ -1,205 +1,259 @@
 {
-  "_comment": "Labelled retrieval eval. 'expected' lists file-name prefixes of every paper that genuinely answers the question (verified against paper text). A query is a hit if any expected paper appears in the top-k results. 'hard' queries are paraphrased in plain language and avoid each paper's distinctive terms (e.g. no 'rTMS', 'eMTBR', 'NULISA'), so they test semantic matching rather than keyword overlap.",
+  "_comment": "Labelled retrieval eval. 'expected' lists keys (resolved via 'papers' to doc_ids) of every paper that genuinely answers the question (verified against paper text). A query is a hit if any expected paper appears in the top-k results. 'hard' queries are paraphrased in plain language and avoid each paper's distinctive terms (e.g. no 'rTMS', 'eMTBR', 'NULISA'), so they test semantic matching rather than keyword overlap.",
+  "_labels": "Each question has a stable 'id'. 'expected' entries are keys of 'papers' or literal doc_ids. Pooled judgments in judgments/v2.jsonl (python -m app.judge) add papers graded 2 to a question's expected set; a judged grade below 2 removes one. Questions with no expected paper after judging are skipped. 'slice': 'v2' questions (V001...) were drafted from one v2 paper each ('drafted_from'); they have no hand label, and count only once pooled judging grades a paper 2 for them. 'split' (dev/test) applies to v2 questions: tune on dev, report on test.",
   "papers": {
-    "RTMS": "2025.08.31.25334781",
-    "LECANEMAB": "2025.09.30.25337002",
-    "ORGANOID": "2026.03.09.710594",
-    "SNRNA": "2026.04.14.718430",
-    "BLOOD_ETHNIC": "2026.05.14.26353162",
-    "ML_REVIEW": "2026.05.21.26353815",
-    "LIFESTYLE_PRS": "2026.06.01.26354634",
-    "NPS_RISK": "2026.06.04.26353599",
-    "NULISA_BRAIN": "2026.07.01.735558",
-    "T2D_REVIEW": "2026.07.08.26357542",
-    "CHIMP": "2026.08.12.744516",
-    "TRIAL_PLACEBO": "2026.08.27.26361425",
-    "EMTBR_TAU": "2026.09.29.26363951"
+    "RTMS": "doi:10.1101/2025.08.31.25334781",
+    "LECANEMAB": "doi:10.1101/2025.09.30.25337002",
+    "ORGANOID": "doi:10.1101/2026.03.09.710594",
+    "SNRNA": "doi:10.1101/2026.04.14.718430",
+    "BLOOD_ETHNIC": "doi:10.1101/2026.05.14.26353162",
+    "ML_REVIEW": "doi:10.1101/2026.05.21.26353815",
+    "LIFESTYLE_PRS": "doi:10.1101/2026.06.01.26354634",
+    "NPS_RISK": "doi:10.1101/2026.06.04.26353599",
+    "NULISA_BRAIN": "doi:10.1101/2026.07.01.735558",
+    "T2D_REVIEW": "doi:10.1101/2026.07.08.26357542",
+    "CHIMP": "doi:10.1101/2026.08.12.744516",
+    "TRIAL_PLACEBO": "doi:10.1101/2026.08.27.26361425",
+    "EMTBR_TAU": "doi:10.1101/2026.09.29.26363951"
   },
   "queries": [
     {
+      "id": "L01",
       "q": "Does repetitive transcranial magnetic stimulation improve cognition in Alzheimer's patients?",
       "expected": [
         "RTMS"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L02",
       "q": "What non-invasive brain stimulation therapies have been tested for Alzheimer's disease?",
       "expected": [
         "RTMS"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L03",
       "q": "What adverse events were seen in patients receiving lecanemab?",
       "expected": [
         "LECANEMAB"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L04",
       "q": "Is ARIA during anti-amyloid therapy linked to APOE genotype?",
       "expected": [
         "LECANEMAB"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L05",
       "q": "Can brain organoids be used as a source of amyloid-beta oligomers?",
       "expected": [
         "ORGANOID"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L06",
       "q": "How were amyloid-beta oligomers separated from organoid conditioned media?",
       "expected": [
         "ORGANOID"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L07",
       "q": "How do excitatory neurons in the prefrontal cortex degenerate across stages of Alzheimer's according to single-nucleus RNA sequencing?",
       "expected": [
         "SNRNA"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L08",
       "q": "Which kinases and phosphatases become dysregulated as neurons degenerate in Alzheimer's?",
       "expected": [
         "SNRNA"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L09",
       "q": "Do blood biomarkers for Alzheimer's perform consistently across ethnoracial groups?",
       "expected": [
         "BLOOD_ETHNIC"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L10",
       "q": "Does country income level affect blood biomarker results in Alzheimer's studies?",
       "expected": [
         "BLOOD_ETHNIC"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L11",
       "q": "How accurate are machine learning and deep learning models at diagnosing Alzheimer's or MCI?",
       "expected": [
         "ML_REVIEW"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L12",
       "q": "What AUC do AI models achieve for early detection of Alzheimer's disease?",
       "expected": [
         "ML_REVIEW"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L13",
       "q": "Can a healthy lifestyle offset high genetic risk for dementia?",
       "expected": [
         "LIFESTYLE_PRS"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L14",
       "q": "How does a polygenic risk score combine with modifiable risk factors to predict dementia?",
       "expected": [
         "LIFESTYLE_PRS"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L15",
       "q": "Which modifiable risk factors are linked to neuropsychiatric symptoms in Alzheimer's?",
       "expected": [
         "NPS_RISK"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L16",
       "q": "Is APOE e4 carrier status associated with agitation, depression or other neuropsychiatric symptoms?",
       "expected": [
         "NPS_RISK"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L17",
       "q": "How does protein expression differ between typical and atypical Alzheimer's subtypes in postmortem brain?",
       "expected": [
         "NULISA_BRAIN"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L18",
       "q": "What did NULISA targeted proteomics reveal in postmortem Alzheimer's brain tissue?",
       "expected": [
         "NULISA_BRAIN"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L19",
       "q": "Does type 2 diabetes increase the risk of Alzheimer's disease?",
       "expected": [
         "T2D_REVIEW",
         "LIFESTYLE_PRS"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L20",
       "q": "What is the incidence of Alzheimer's among people with type 2 diabetes?",
       "expected": [
         "T2D_REVIEW"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L21",
       "q": "Do chimpanzees show Alzheimer's-related biomarker changes with age?",
       "expected": [
         "CHIMP"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L22",
       "q": "Are serum amyloid biomarkers associated with cortical atrophy in non-human primates?",
       "expected": [
         "CHIMP"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L23",
       "q": "How do CSF and plasma biomarkers change over time in the placebo arm of an Alzheimer's trial?",
       "expected": [
         "TRIAL_PLACEBO"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L24",
       "q": "What sample sizes are needed to detect treatment effects on fluid biomarkers in Alzheimer's trials?",
       "expected": [
         "TRIAL_PLACEBO"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L25",
       "q": "Is plasma eMTBR-tau more accurate than p-tau217 for classifying Braak stage?",
       "expected": [
         "EMTBR_TAU"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L26",
       "q": "Which blood test reflects neurofibrillary tangle burden rather than amyloid plaque load?",
       "expected": [
         "EMTBR_TAU"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L27",
       "q": "What blood biomarkers are used to detect Alzheimer's disease?",
       "expected": [
         "BLOOD_ETHNIC",
@@ -207,131 +261,1794 @@
         "TRIAL_PLACEBO",
         "CHIMP"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L28",
       "q": "What treatments for Alzheimer's disease have been studied?",
       "expected": [
         "LECANEMAB",
         "RTMS",
         "TRIAL_PLACEBO"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L29",
       "q": "What modifiable risk factors are associated with Alzheimer's disease?",
       "expected": [
         "LIFESTYLE_PRS",
         "T2D_REVIEW",
         "NPS_RISK"
       ],
-      "level": "easy"
+      "level": "easy",
+      "slice": "legacy"
     },
     {
+      "id": "L30",
       "q": "Can magnetic pulses applied to the scalp help memory in people with dementia?",
       "expected": [
         "RTMS"
       ],
-      "level": "hard"
+      "level": "hard",
+      "slice": "legacy"
     },
     {
+      "id": "L31",
       "q": "Is brain swelling or bleeding a side effect of the new antibody drugs that clear plaques?",
       "expected": [
         "LECANEMAB"
       ],
-      "level": "hard"
+      "level": "hard",
+      "slice": "legacy"
     },
     {
+      "id": "L32",
       "q": "Do patients who live far from a hospital have more complications from infusion treatment?",
       "expected": [
         "LECANEMAB"
       ],
-      "level": "hard"
+      "level": "hard",
+      "slice": "legacy"
     },
     {
+      "id": "L33",
       "q": "Can lab-grown mini brains made from stem cells reproduce the toxic protein clumps seen in patients?",
       "expected": [
         "ORGANOID"
       ],
-      "level": "hard"
+      "level": "hard",
+      "slice": "legacy"
     },
     {
+      "id": "L34",
       "q": "Why do some nerve cells in the same brain look healthy while others are already dying?",
       "expected": [
         "SNRNA"
       ],
-      "level": "hard"
+      "level": "hard",
+      "slice": "legacy"
     },
     {
+      "id": "L35",
       "q": "Are blood tests for dementia equally reliable in Black, Asian and Hispanic patients?",
       "expected": [
         "BLOOD_ETHNIC"
       ],
-      "level": "hard"
+      "level": "hard",
+      "slice": "legacy"
     },
     {
+      "id": "L36",
       "q": "Can computer algorithms spot dementia early from brain scans or clinical data?",
       "expected": [
         "ML_REVIEW"
       ],
-      "level": "hard"
+      "level": "hard",
+      "slice": "legacy"
     },
     {
+      "id": "L37",
       "q": "If dementia runs in my family, can exercise and not smoking still lower my chances?",
       "expected": [
         "LIFESTYLE_PRS"
       ],
-      "level": "hard"
+      "level": "hard",
+      "slice": "legacy"
     },
     {
+      "id": "L38",
       "q": "What makes people with Alzheimer's more likely to develop depression, anxiety or aggression?",
       "expected": [
         "NPS_RISK"
       ],
-      "level": "hard"
+      "level": "hard",
+      "slice": "legacy"
     },
     {
+      "id": "L39",
       "q": "Why do some people get Alzheimer's before 65 with language or visual problems instead of memory loss?",
       "expected": [
         "NULISA_BRAIN"
       ],
-      "level": "hard"
+      "level": "hard",
+      "slice": "legacy"
     },
     {
+      "id": "L40",
       "q": "Are people with high blood sugar more likely to get Alzheimer's?",
       "expected": [
         "T2D_REVIEW",
         "LIFESTYLE_PRS"
       ],
-      "level": "hard"
+      "level": "hard",
+      "slice": "legacy"
     },
     {
+      "id": "L41",
       "q": "Do our closest ape relatives develop brain changes like human dementia as they get older?",
       "expected": [
         "CHIMP"
       ],
-      "level": "hard"
+      "level": "hard",
+      "slice": "legacy"
     },
     {
+      "id": "L42",
       "q": "How much do dementia markers drift naturally in untreated patients, and how many participants does a drug study need?",
       "expected": [
         "TRIAL_PLACEBO"
       ],
-      "level": "hard"
+      "level": "hard",
+      "slice": "legacy"
     },
     {
+      "id": "L43",
       "q": "Can a blood sample taken years before death predict what the brain looks like at autopsy?",
       "expected": [
         "EMTBR_TAU"
       ],
-      "level": "hard"
+      "level": "hard",
+      "slice": "legacy"
     },
     {
+      "id": "L44",
       "q": "Which brain regions show different protein patterns depending on where tangles accumulate?",
       "expected": [
         "NULISA_BRAIN"
       ],
-      "level": "hard"
+      "level": "hard",
+      "slice": "legacy"
+    },
+    {
+      "id": "V001",
+      "q": "Does how awake or sleepy an older person feels at the moment change how well they do on quick memory tests on their phone?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1080/13803395.2026.2766579"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V002",
+      "q": "What is the glymphatic system and how could it be used to improve drug delivery to the central nervous system?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41573-022-00500-9"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V003",
+      "q": "Does staying up all night make the brain produce more of the protein that builds Alzheimer's plaques?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1002/ana.25117"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V004",
+      "q": "Did the BACE1 inhibitor lanabecestat slow cognitive decline in the AMARANTH and DAYBREAK-ALZ trials?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2019.3988"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V005",
+      "q": "Which methods are used to measure intestinal barrier permeability, and why is gut permeability of interest in Alzheimer disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.3390/cells9081909"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V006",
+      "q": "Is being cut off from other people a risk for dementia even for people who don't feel lonely?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1212/wnl.0000000000200583"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V007",
+      "q": "Is age-related hearing loss associated with cognitive impairment and dementia in a meta-analysis?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaoto.2017.2513"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V008",
+      "q": "Can changing several everyday habits at once, like diet, exercise and brain training, protect thinking skills in older people at risk?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41582-018-0070-3"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V009",
+      "q": "How do ALFF and fALFF resting-state measures change across subjective cognitive decline, amnestic MCI and Alzheimer's dementia?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.3389/fnins.2018.00975"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V010",
+      "q": "Should family doctors start using blood tests to check their patients for Alzheimer's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1212/wnl.0000000000218403"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V011",
+      "q": "Do mass spectrometry-based plasma Aβ42/40 assays detect brain amyloid pathology better than immunoassays?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2021.3180"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V012",
+      "q": "Can a blood marker of nerve damage show that someone carrying an inherited Alzheimer's gene is starting to decline years before symptoms?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41591-018-0304-3"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V013",
+      "q": "Are people who lived in poorer neighbourhoods more likely to have Alzheimer's changes in their brain at autopsy?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamanetworkopen.2020.7559"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V014",
+      "q": "How did the donepezil 27.5 mg transdermal patch compare with donepezil tablets across disease severity in Japanese patients?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1097/wad.0000000000000738"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V015",
+      "q": "In families with inherited early-onset Alzheimer's, which brain changes appear first, and where, before memory problems start?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1016/s1474-4422(18)30028-0"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V016",
+      "q": "Which coumarin-pyrazole indolinone hybrid compounds inhibit acetylcholinesterase and butyrylcholinesterase?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1002/cbdv.71900"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V017",
+      "q": "How long does tau protein last in the living human brain before it is replaced?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41467-026-76494-4"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V018",
+      "q": "Does artesunate improve memory in streptozotocin-induced Alzheimer-like mice, and does the effect differ between young and old mice?",
+      "expected": [],
+      "drafted_from": [
+        "pmid:43070487"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V019",
+      "q": "Does secoisolariciresinol diglucoside reduce Alzheimer-like pathology in 5xFAD mice by increasing MKP-1?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1177/13872877261450557"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V020",
+      "q": "Can a coronavirus infection leave lasting damage to the brain and nerves after people recover?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.12659/msm.928996"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V021",
+      "q": "What role do microglia play in remyelination in the central nervous system?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41582-019-0184-2"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V022",
+      "q": "Does fusing EfficientNet and DenseNet predictions improve four-class Alzheimer MRI classification?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.3390/s26227308"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V023",
+      "q": "Why might the classic plaque-first explanation of Alzheimer's fit the inherited form better than the common late-life form?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41583-021-00533-w"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V024",
+      "q": "Can neuron-derived exosomes isolated from plasma serve as biomarkers of cognitive impairment in HIV infection and Alzheimer's disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1007/s13365-018-0695-4"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V025",
+      "q": "How does the structure of the strongest genetic risk protein for Alzheimer's affect how it carries fats and interacts with plaques?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1016/j.neuron.2020.10.008"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V026",
+      "q": "Why do people with long-term kidney failure often have memory and thinking problems, and does it confuse Alzheimer's blood tests?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1007/s10072-026-09362-0"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V027",
+      "q": "Does the type I interferon response drive microglial activation and synapse loss in Alzheimer disease models?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1172/jci133737"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V028",
+      "q": "Is longitudinal plasma neurofilament light associated with neurodegeneration and cognitive decline in ADNI?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2019.0765"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V029",
+      "q": "Does Alzheimer's progress differently in women and men?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41582-018-0032-9"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V030",
+      "q": "How common is poststroke cognitive impairment and how should it be diagnosed and managed?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1161/str.0000000000000430"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V031",
+      "q": "Did crenezumab reduce clinical decline in the CREAD and CREAD2 phase 3 trials?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2022.2909"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V032",
+      "q": "How often do patients on aducanumab get brain swelling or small bleeds on their scans, and how many of them notice symptoms?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2021.4161"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V033",
+      "q": "How does dysregulated alternative splicing contribute to neurodegenerative diseases, and what RNA therapies target it?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41583-023-00717-6"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V034",
+      "q": "Can α-synuclein seeding activity in skin samples diagnose Parkinson disease and other synucleinopathies?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2020.3311"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V035",
+      "q": "Could the red pigment that colours salmon and shrimp protect the brain against diseases like Alzheimer's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.3390/md16080247"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V036",
+      "q": "How are stress granules regulated, and how are they implicated in ALS, frontotemporal dementia and Alzheimer disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41583-019-0222-5"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V037",
+      "q": "Why do almost all adults with an extra copy of chromosome 21 develop Alzheimer's brain changes by middle age?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41582-018-0132-6"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V038",
+      "q": "Are serum exosomal miR-135a, miR-193b and miR-384 potential biomarkers for Alzheimer's disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.3967/bes2018.011"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V039",
+      "q": "Are people with stiffer arteries more likely to develop Alzheimer's later on?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1097/wad.0000000000000760"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V040",
+      "q": "Is cerebello-extracerebellar functional connectivity associated with Alzheimer biomarkers and cognitive trajectories?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1177/19714009261507956"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V041",
+      "q": "Can plant compounds found in fruit, tea and soy calm the brain inflammation seen in diseases like Alzheimer's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1016/j.ejmech.2017.09.001"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V042",
+      "q": "What role does myelin damage play in Alzheimer's disease, and can it precede amyloid and tau pathology?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.5114/aoms.2018.76863"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V043",
+      "q": "Did crenezumab meet its primary endpoints in the ABBY phase 2 trial in mild to moderate Alzheimer disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1212/wnl.0000000000005550"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V044",
+      "q": "How do the brain's own immune cells and the main Alzheimer's risk gene work together in the disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41577-018-0051-1"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V045",
+      "q": "Do neuronal-enriched extracellular vesicle biomarkers in plasma predict Alzheimer disease in the Baltimore Longitudinal Study of Aging?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2019.2462"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V046",
+      "q": "Could a fully automated blood test, combined with a genetic test, be used to screen people before they get expensive brain scans for Alzheimer's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2019.1632"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V047",
+      "q": "Does tau cause blood vessel abnormalities and angiogenesis-related gene expression in P301L mice and human Alzheimer's disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1073/pnas.1710329115"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V048",
+      "q": "Which glial and immune gene programs are shared between normal brain ageing and Alzheimer disease neuroinflammation in single-cell and spatial transcriptomic studies?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.3390/biom16111562"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V049",
+      "q": "Could cancer drugs that block a tryptophan-processing enzyme restore brain energy use and memory in Alzheimer's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1126/science.abm6131"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V050",
+      "q": "What are the current technologies and future directions of deep brain stimulation, including its investigation for Alzheimer disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41582-020-00426-z"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V051",
+      "q": "Can a simple blood test tell Alzheimer's apart from other types of dementia in everyday clinic patients?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1186/s13195-022-01093-6"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V052",
+      "q": "How does the innate immunity protein IFITM3 modulate γ-secretase activity and amyloid-β production?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41586-020-2681-2"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V053",
+      "q": "Why does getting older raise the risk of diseases like Alzheimer's and Parkinson's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41582-019-0244-7"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V054",
+      "q": "What is susceptibility-weighted imaging and what are its clinical neurologic applications, such as detecting microbleeds?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1148/radiol.2021203071"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V055",
+      "q": "Do spinal fluid markers of brain inflammation and blood vessel damage change early in Alzheimer's, and do they predict who gets worse?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1212/wnl.0000000000006082"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V056",
+      "q": "Are CSF and plasma p-tau biomarkers more closely associated with amyloid PET or with tau PET?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2022.4485"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V057",
+      "q": "Are the new weight-loss and diabetes injections being tested against Alzheimer's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.2337/dci24-0003"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V058",
+      "q": "How does tau pathology affect histone H3K9 acetylation across the epigenome in aging and Alzheimer's human brains?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41593-018-0291-1"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V059",
+      "q": "How is Alzheimer's that starts before age 65 different from the usual late-life form?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1212/con.0000000000000687"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V060",
+      "q": "Is post-mortem cortical iron associated with faster cognitive decline in people with Alzheimer pathology?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41380-019-0375-7"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V061",
+      "q": "Which kinds of brain disease make people lose motivation and interest faster as dementia progresses?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1097/wad.0000000000000754"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V062",
+      "q": "Did the anti-tau antibody semorinemab slow clinical decline or tau accumulation in prodromal to mild Alzheimer disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2022.1375"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V063",
+      "q": "Does a tau brain scan read by eye match what pathologists find in the brain after death?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2020.0528"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V064",
+      "q": "What are the positive aspects of caregiving among family caregivers of people with dementia, and what predicts them?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1016/j.ijnurstu.2017.10.008"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V065",
+      "q": "Could drugs aimed at the brain's star-shaped support cells help treat neurological diseases?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41573-022-00390-x"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V066",
+      "q": "How do plasma proteins such as GFAP, NfL and SPON1 change over time across the Alzheimer spectrum in Down syndrome?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1212/wnl.0000000000218494"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V067",
+      "q": "Do erucic acid and gentisic acid protect against hippocampal glutamate changes in the intracerebroventricular streptozotocin rat model?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.3390/ph19091392"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V068",
+      "q": "Are Black, Hispanic and Asian volunteers more likely to be turned away when screening for early Alzheimer's prevention trials?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamanetworkopen.2021.14364"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V069",
+      "q": "How do clinical subtypes of Parkinson disease relate to prognosis and neuropathology at autopsy?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2018.4377"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V070",
+      "q": "Can 18F-PI-2620 tau PET differentiate progressive supranuclear palsy from controls?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2020.2526"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V071",
+      "q": "Can computer software reliably spot the brain swelling and bleeding side effects of the new amyloid antibody drugs on MRI?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.2214/ajr.26.35514"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V072",
+      "q": "Can liquid-liquid phase separation of tau initiate tau aggregation?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.15252/embj.201798049"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V073",
+      "q": "What treatments aimed at tangles, rather than plaques, are being developed for Alzheimer's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41582-018-0013-z"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V074",
+      "q": "How do heart and blood vessel problems damage memory and thinking, and how do they interact with Alzheimer's changes?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1007/s11910-026-01519-w"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V075",
+      "q": "What are the antioxidant and anti-inflammatory mechanisms of the ketogenic diet and β-hydroxybutyrate relevant to Alzheimer's disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.3390/antiox7050063"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V076",
+      "q": "When young people with Down syndrome suddenly lose skills they had, is early Alzheimer's the cause?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s43856-026-01921-y"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V077",
+      "q": "What was the impact of the COVID-19 pandemic and isolation measures on older adults, including those with Alzheimer disease and related dementias?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.2196/26474"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V078",
+      "q": "What kinds of thinking problems do people with Parkinson's get, and who is most likely to develop dementia early?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41572-021-00280-3"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V079",
+      "q": "What do DIAN participants and study partners in Germany think about predictive genetic testing and preclinical amyloid-targeting treatment?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1186/s13195-026-02263-6"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V080",
+      "q": "Does carrying the main Alzheimer's risk gene variant raise risk by the same amount in people of East Asian, White, Black and Hispanic backgrounds?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2023.3599"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V081",
+      "q": "How well does RO948 F 18 tau PET distinguish Alzheimer disease from other neurodegenerative disorders compared with MRI and CSF?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2020.0989"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V082",
+      "q": "Can a fast-moving dementia that looks like Alzheimer's actually be a prion disease, and how can doctors tell them apart?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1007/s00415-026-14087-3"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V083",
+      "q": "How are circadian rhythms disrupted in neurodegenerative disorders, and could the circadian system be a therapeutic target?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41582-021-00577-7"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V084",
+      "q": "Could breathing badly, such as breathing through the mouth or over-breathing, raise the risk of Alzheimer's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1007/s11011-026-01786-z"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V085",
+      "q": "How does METTL3-dependent RNA m6A dysregulation contribute to neurodegeneration in Alzheimer's disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1186/s13024-021-00484-x"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V086",
+      "q": "Which new Alzheimer disease risk loci were found in African American individuals using the African Genome Resources panel?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2020.3536"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V087",
+      "q": "Do people's brains look older than their actual age in Latin America compared with other countries, and why?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41591-024-03209-x"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V088",
+      "q": "Does doll therapy reduce neuropsychiatric symptoms and improve safety for hospitalised patients with Alzheimer disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1097/nsg.0000000000000419"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V089",
+      "q": "Does a common diabetes pill that improves insulin sensitivity help memory in people with mild cognitive problems or Alzheimer's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1097/wad.0000000000000744"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V090",
+      "q": "How do gut microorganisms and the kynurenine pathway of tryptophan metabolism influence neurodegenerative disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1177/1178646919852996"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V091",
+      "q": "Where does the tau PET tracer [F-18]-MK-6240 bind in postmortem brain tissue, and does it show off-target binding?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1186/s40478-019-0686-6"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V092",
+      "q": "Is living near parks or water linked to less anxiety and depression in adults?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1016/j.envres.2018.01.012"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V093",
+      "q": "How do natural compounds and their microbiota-derived metabolites modulate the microbiota-gut-brain axis in Alzheimer disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.3390/molecules31203728"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V094",
+      "q": "How do the amounts of plaque and tangle build-up seen on brain scans line up with whether people are healthy, mildly impaired or have dementia?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1093/brain/awz268"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V095",
+      "q": "Is DunedinPACE or other blood DNA methylation measures of biological aging associated with cognitive impairment and dementia?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1212/wnl.0000000000200898"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V096",
+      "q": "Why does the main Alzheimer's risk gene variant seem less risky in people with African ancestry?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1371/journal.pgen.1007791"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V097",
+      "q": "What is currently understood about the epidemiology, genetics, pathology and treatment of Alzheimer's disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1111/ene.13439"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V098",
+      "q": "Are some diabetes medicines better than others at lowering the chance of developing dementia?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1371/journal.pone.0356138"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V099",
+      "q": "Do dementia caregivers sleep less or worse than non-caregivers, and do behavioral interventions improve their sleep quality?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamanetworkopen.2019.9891"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V100",
+      "q": "What are the roles of APOE and TREM2 in Alzheimer's disease pathogenesis?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.3390/ijms20010081"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V101",
+      "q": "Why have antioxidant pills mostly failed in clinical trials even though oxidative damage is part of many diseases?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41573-021-00233-1"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V102",
+      "q": "How do rural and urban older adults with Alzheimer disease and related dementias differ in dementia-related and preventable emergency department visits?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1097/mlr.0000000000002406"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V103",
+      "q": "Can a gene usually linked to frontotemporal dementia cause memory loss that looks like early-onset Alzheimer's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1186/s12883-026-05386-3"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V104",
+      "q": "How can primary care use the 4Cs approach to make a timely diagnosis of mild cognitive impairment and early Alzheimer disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1097/wad.0000000000000759"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V105",
+      "q": "How does fibrillar Aβ alter the microglial proteome in APPPS1 and APP knock-in mouse models?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.7554/elife.54083"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V106",
+      "q": "How many people in China have Alzheimer's, and what does the disease cost the country?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1136/gpsych-2022-100751"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V107",
+      "q": "Why have amyloid-β-targeting therapies largely failed to show clinical benefit in Alzheimer disease trials?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41582-018-0116-6"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V108",
+      "q": "How can doctors tell apart the different movement disorders that resemble Parkinson's, such as those causing problems with eye movements and balance?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2019.4347"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V109",
+      "q": "Could silver particles sold in dietary supplements damage the brain by upsetting gut bacteria?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41538-026-00820-9"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V110",
+      "q": "How do soluble amyloid-β and tau cause synaptic degeneration in Alzheimer disease, and what role do glia play?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41582-022-00749-z"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V111",
+      "q": "How accurate is a commercially available plasma p-tau217 immunoassay for detecting Alzheimer disease pathology compared with CSF biomarkers?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2023.5319"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V112",
+      "q": "Is Alzheimer's the main reason people with Down syndrome live shorter lives?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamanetworkopen.2022.12910"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V113",
+      "q": "Can the brain swelling and bleeding side effects of an amyloid antibody drug keep getting worse after the treatment is stopped?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1111/ene.70779"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V114",
+      "q": "How accurately does [18F]flortaucipir PET discriminate Alzheimer disease from other neurodegenerative disorders?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jama.2018.12917"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V115",
+      "q": "Besides the four standard dementia drugs, what new kinds of treatment are researchers trying for Alzheimer's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1016/j.ejphar.2020.173554"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V116",
+      "q": "Can extensive giant perivascular spaces cause a dementia that mimics Alzheimer disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1097/wad.0000000000000745"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V117",
+      "q": "Which brain and nerve disorders cause the most illness and death in the United States, and how has that changed since 1990?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2020.4152"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V118",
+      "q": "What are the clinical challenges and progress of nose-to-brain drug delivery for anti-Alzheimer drugs?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1016/j.jconrel.2018.05.011"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V119",
+      "q": "Does the version of the main Alzheimer's risk protein made in the liver affect early plaque build-up in the brain?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1186/s13024-019-0337-1"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V120",
+      "q": "What is the ATX(N) biomarker classification and how does it extend the AT(N) system for Alzheimer disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41582-021-00520-w"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V121",
+      "q": "How does high blood pressure harm the brain's blood vessels and contribute to memory loss and Alzheimer's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1161/circresaha.118.313260"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V122",
+      "q": "How is blood pressure across adulthood in the 1946 British birth cohort associated with late-life brain structure, amyloid and white matter lesions?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1016/s1474-4422(19)30228-5"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V123",
+      "q": "Does treating high blood pressure protect against dementia, and can blood pressure be too low in very old people?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.3389/fcvm.2020.00005"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V124",
+      "q": "Is APOE ε4 associated with medial temporal tau pathology independently of amyloid-β?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2019.4421"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V125",
+      "q": "How was voxel-based specific regional analysis (VSRAD) used to evaluate a case of very-late-onset schizophrenia-like psychosis?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1097/pra.0000000000000964"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V126",
+      "q": "Does insulin sprayed into the nose improve memory in people with mild cognitive impairment or Alzheimer's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2020.1840"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V127",
+      "q": "What minimum sensitivity and specificity should blood biomarker tests for amyloid pathology reach, according to the Global CEO Initiative on Alzheimer's Disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41582-024-00977-5"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V128",
+      "q": "What are the updated safety results of lecanemab from the Clarity AD core study and open-label extension?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1186/s13195-024-01441-8"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V129",
+      "q": "What makes a healthy older person more likely to have a lot of plaque in their brain already?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2020.0387"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V130",
+      "q": "What has amyloid and tau PET imaging revealed about the order and spread of Aβ and tau pathology in Alzheimer disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41583-018-0067-3"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V131",
+      "q": "What share of people with normal memory, mild impairment or Alzheimer's dementia actually have amyloid build-up in their brain?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2021.5216"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V132",
+      "q": "Is a GGC repeat expansion in NOTCH2NLC the cause of neuronal intranuclear inclusion disease and related disorders?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1016/j.ajhg.2019.05.013"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V133",
+      "q": "Is it worth screening older people for memory problems, and how accurate are the short screening tests?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jama.2019.22258"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V134",
+      "q": "Are prevalent stroke and fatigue jointly associated with incident dementia in the UK Biobank?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1159/ced/accag021"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V135",
+      "q": "Do women with the same amount of brain plaque have more tangle build-up than men before any symptoms appear?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2018.4693"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V136",
+      "q": "How does PINK1-PRKN mediated mitophagy differ between in vitro and in vivo models?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1080/15548627.2022.2139080"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V137",
+      "q": "How does a breakdown in the cell's recycling system lead to brain diseases like Alzheimer's and Parkinson's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41580-024-00757-5"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V138",
+      "q": "Are altered liver enzymes such as the AST to ALT ratio associated with Alzheimer disease diagnosis and A/T/N biomarkers?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamanetworkopen.2019.7978"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V139",
+      "q": "Can standard hospital lab machines run accurate blood tests for Alzheimer's without specialised ultra-sensitive equipment?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1186/s13195-024-01513-9"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V140",
+      "q": "Is cortical circular RNA expression associated with Alzheimer disease diagnosis, dementia severity and neuropathology?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41593-019-0501-5"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V141",
+      "q": "Which blood markers go down when patients are treated with donanemab, and do they track plaque removal?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2022.3392"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V142",
+      "q": "What role does TREM2 play in microglial biology and disease-associated microglia in Alzheimer disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41582-018-0072-1"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V143",
+      "q": "Do women who stay mentally and physically active in middle age have a lower chance of dementia decades later?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1212/wnl.0000000000007021"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "dev"
+    },
+    {
+      "id": "V144",
+      "q": "How are cerebral microbleeds detected on T2*-weighted and susceptibility-weighted MRI, and what is their clinical significance?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1148/radiol.2018170803"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V145",
+      "q": "Can wearables and home sensors track changes in memory and thinking in everyday life for people with early Alzheimer's?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.2196/12785"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V146",
+      "q": "Are longitudinal plasma p-tau181 and neurofilament light chain associated with neurodegeneration and cognitive decline in ADNI?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2020.4986"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V147",
+      "q": "Is tau or amyloid more responsible for nerve cells going silent in Alzheimer's mouse brains?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1038/s41593-018-0289-8"
+      ],
+      "level": "hard",
+      "slice": "v2",
+      "split": "test"
+    },
+    {
+      "id": "V148",
+      "q": "How can amyloid PET be used to stage β-amyloid pathology longitudinally in Alzheimer disease?",
+      "expected": [],
+      "drafted_from": [
+        "doi:10.1001/jamaneurol.2019.2214"
+      ],
+      "level": "easy",
+      "slice": "v2",
+      "split": "dev"
     }
   ]
 }

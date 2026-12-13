@@ -29,7 +29,7 @@ def test_sources_are_unique_and_sorted(client):
 
 
 def test_query_success(client, monkeypatch):
-    monkeypatch.setattr(api, "search", lambda *a, **kw: [dict(HIT)])
+    monkeypatch.setattr(api, "search_with_integrity", lambda *a, **kw: ([dict(HIT)], []))
     monkeypatch.setattr(api, "ask", lambda q, hits: {
         "answer": "- Finding [1].", "confidence": 0.7, "warnings": [], "sources": hits[:1],
     })
@@ -39,13 +39,26 @@ def test_query_success(client, monkeypatch):
     assert body["confidence"] == 0.7
     assert body["sources"][0] == {
         "rank": 1, "paper": "paper.pdf", "section": "Results", "score": 0.8123, "snippet": "Plasma p-tau217",
-        "excerpt": "Plasma p-tau217 predicted amyloid positivity.",
+        "excerpt": "Plasma p-tau217 predicted amyloid positivity.", "integrity": "ok", "integrity_notice": None,
+        "cites_retracted": [],
     }
+    assert body["excluded_retracted"] == []
+
+
+def test_query_reports_withheld_retracted_papers(client, monkeypatch):
+    excluded = [{"doc_id": "doi:10.1/x", "paper": "Retracted study", "notice": "https://doi.org/10.1/notice"}]
+    monkeypatch.setattr(api, "search_with_integrity", lambda *a, **kw: ([], excluded))
+    body = client.post("/query", json={"question": "biomarkers?"}).json()
+    assert body["sources"] == [] and body["excluded_retracted"] == excluded
+
+    lines = client.post("/query/stream", json={"question": "biomarkers?"}).text.strip().split("\n")
+    import json as _json
+    assert _json.loads(lines[0])["excluded_retracted"] == excluded
 
 
 def test_sources_are_the_chunks_the_llm_saw(client, monkeypatch):
     hits = [dict(HIT, paper=f"p{i}.pdf") for i in range(8)]
-    monkeypatch.setattr(api, "search", lambda *a, **kw: hits)
+    monkeypatch.setattr(api, "search_with_integrity", lambda *a, **kw: (hits, []))
     monkeypatch.setattr(api, "ask", lambda q, h: {
         "answer": "x [1][2]", "confidence": 0.5, "warnings": [], "sources": [h[3], h[1]],
     })
@@ -54,7 +67,7 @@ def test_sources_are_the_chunks_the_llm_saw(client, monkeypatch):
 
 
 def test_query_no_hits_returns_valid_response(client, monkeypatch):
-    monkeypatch.setattr(api, "search", lambda *a, **kw: [])
+    monkeypatch.setattr(api, "search_with_integrity", lambda *a, **kw: ([], []))
     resp = client.post("/query", json={"question": "anything"})
     assert resp.status_code == 200
     assert resp.json()["sources"] == []
@@ -62,7 +75,7 @@ def test_query_no_hits_returns_valid_response(client, monkeypatch):
 
 
 def test_query_llm_failure_returns_503(client, monkeypatch):
-    monkeypatch.setattr(api, "search", lambda *a, **kw: [dict(HIT)])
+    monkeypatch.setattr(api, "search_with_integrity", lambda *a, **kw: ([dict(HIT)], []))
 
     def fail(q, hits):
         raise LLMError("Ollama not running")
@@ -88,13 +101,13 @@ def test_query_when_retriever_not_loaded(monkeypatch):
 
 
 def test_query_includes_disclaimer(client, monkeypatch):
-    monkeypatch.setattr(api, "search", lambda *a, **kw: [])
+    monkeypatch.setattr(api, "search_with_integrity", lambda *a, **kw: ([], []))
     assert "not medical advice" in client.post("/query", json={"question": "q"}).json()["disclaimer"]
 
 
 def test_api_key_enforced_when_configured(client, monkeypatch):
     monkeypatch.setenv("API_KEY", "s3cret")
-    monkeypatch.setattr(api, "search", lambda *a, **kw: [])
+    monkeypatch.setattr(api, "search_with_integrity", lambda *a, **kw: ([], []))
 
     assert client.post("/query", json={"question": "q"}).status_code == 401
     assert client.post("/query", json={"question": "q"}, headers={"X-API-Key": "wrong"}).status_code == 401
@@ -124,7 +137,7 @@ def _events(resp):
 
 
 def test_query_stream_sends_sources_tokens_then_done(client, monkeypatch):
-    monkeypatch.setattr(api, "search", lambda *a, **kw: [dict(HIT, rerank_score=1.0)])
+    monkeypatch.setattr(api, "search_with_integrity", lambda *a, **kw: ([dict(HIT, rerank_score=1.0)], []))
     monkeypatch.setattr(api, "stream_generate", lambda prompt: iter(["- Plasma p-tau217 ", "predicted amyloid [1]."]))
 
     resp = client.post("/query/stream", json={"question": "biomarkers?"})
@@ -141,7 +154,7 @@ def test_query_stream_sends_sources_tokens_then_done(client, monkeypatch):
 
 
 def test_query_stream_reports_llm_failure_as_error_event(client, monkeypatch):
-    monkeypatch.setattr(api, "search", lambda *a, **kw: [dict(HIT, rerank_score=1.0)])
+    monkeypatch.setattr(api, "search_with_integrity", lambda *a, **kw: ([dict(HIT, rerank_score=1.0)], []))
 
     def fail(prompt):
         raise LLMError("Ollama is not reachable")
@@ -154,7 +167,7 @@ def test_query_stream_reports_llm_failure_as_error_event(client, monkeypatch):
 
 
 def test_query_stream_no_sources(client, monkeypatch):
-    monkeypatch.setattr(api, "search", lambda *a, **kw: [])
+    monkeypatch.setattr(api, "search_with_integrity", lambda *a, **kw: ([], []))
     events = _events(client.post("/query/stream", json={"question": "capital of France?"}))
     assert [e["type"] for e in events] == ["sources", "token", "done"]
     assert events[-1]["warnings"] == ["no_sources"]
