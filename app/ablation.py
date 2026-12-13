@@ -29,6 +29,7 @@ import faiss
 import numpy as np
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
+from app.corpus import content_sha
 from app.evaluate import (
     EVAL_QUERIES_PATH,
     JUDGMENTS_PATH,
@@ -93,9 +94,6 @@ VARIANTS = [
 ]
 
 
-def _file_sha(path: str) -> str:
-    with open(path, "rb") as f:
-        return hashlib.sha256(f.read()).hexdigest()[:12]
 
 
 def corpus_fingerprint(chunks: list[dict]) -> dict:
@@ -162,8 +160,8 @@ def run(variants: list[Variant], split: str | None = None) -> dict:
     return {
         "corpus": {**corpus_fingerprint(chunks), **_index_manifest()},
         "eval_set": {"path": os.path.relpath(EVAL_QUERIES_PATH, PROJECT_ROOT).replace(os.sep, "/"),
-                     "sha256": _file_sha(EVAL_QUERIES_PATH), "split": split or "all", "questions": len(queries),
-                     "judgments_sha256": _file_sha(JUDGMENTS_PATH) if judgments else None,
+                     "sha256": content_sha(EVAL_QUERIES_PATH), "split": split or "all", "questions": len(queries),
+                     "judgments_sha256": content_sha(JUDGMENTS_PATH) if judgments else None,
                      "judgments": len(load_judgments()) if judgments else 0},
         "variants": variants,
         "results": results,

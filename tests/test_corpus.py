@@ -113,3 +113,11 @@ def test_manifest_json_has_no_text_fields():
     for path in (corpus.LIVE_MANIFEST,):
         for r in load_manifest(path):
             assert not ({"abstract", "abstractText", "text", "body"} & set(r)), r["doc_id"]
+
+
+def test_content_sha_ignores_line_endings(tmp_path):
+    from app.corpus import content_sha
+    a, b = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
+    a.write_bytes(b'{"x": 1}\n{"y": 2}\n')
+    b.write_bytes(b'{"x": 1}\r\n{"y": 2}\r\n')
+    assert content_sha(str(a)) == content_sha(str(b))

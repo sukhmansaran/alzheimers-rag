@@ -67,9 +67,14 @@ def save_manifest(records: list[dict], path: str) -> None:
     os.replace(tmp, path)
 
 
-def manifest_sha(path: str) -> str:
+def content_sha(path: str) -> str:
+    """Short sha256 of a text file with line endings normalised, so a Windows (CRLF) checkout
+    hashes the same as Linux."""
     with open(path, "rb") as f:
-        return hashlib.sha256(f.read()).hexdigest()[:12]
+        return hashlib.sha256(f.read().replace(b"\r\n", b"\n")).hexdigest()[:12]
+
+
+manifest_sha = content_sha
 
 
 def merge_records(existing: list[dict], incoming: list[dict]) -> tuple[list[dict], int, int]:

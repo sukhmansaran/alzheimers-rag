@@ -1,0 +1,3 @@
+# Hashed files (manifests, labels, judgments) keep LF everywhere; hashes also normalise line endings
+*.jsonl text eol=lf
+app/eval_queries.json text eol=lf
