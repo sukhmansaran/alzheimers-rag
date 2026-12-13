@@ -29,21 +29,26 @@ class LLMError(RuntimeError):
     """Raised when the Ollama backend is unreachable or returns an error."""
 
 
-def _ollama_request(prompt: str, temperature: float, stream: bool) -> requests.Response:
+def _ollama_request(prompt: str, temperature: float, stream: bool, model: str | None = None,
+                    num_predict: int = 600, think: bool | None = None, timeout: float = 120) -> requests.Response:
     """POST to Ollama; translate connection/HTTP failures into LLMError."""
+    model = model or MODEL_NAME
+    body = {
+        "model": model,
+        "prompt": prompt,
+        "stream": stream,
+        "options": {
+            "temperature": temperature,
+            "num_predict": num_predict,
+        },
+    }
+    if think is not None:
+        body["think"] = think
     try:
-        resp = requests.post(OLLAMA_URL, json={
-            "model": MODEL_NAME,
-            "prompt": prompt,
-            "stream": stream,
-            "options": {
-                "temperature": temperature,
-                "num_predict": 600,
-            },
-        }, timeout=120, stream=stream)
+        resp = requests.post(OLLAMA_URL, json=body, timeout=timeout, stream=stream)
         if resp.status_code == 404:
             raise LLMError(
-                f"Model '{MODEL_NAME}' is not installed in Ollama — run `ollama pull {MODEL_NAME}` "
+                f"Model '{model}' is not installed in Ollama — run `ollama pull {model}` "
                 "or set OLLAMA_MODEL in .env to a model you have (see `ollama list`)"
             )
         resp.raise_for_status()
@@ -54,13 +59,37 @@ def _ollama_request(prompt: str, temperature: float, stream: bool) -> requests.R
     return resp
 
 
-def _ollama_generate(prompt: str, temperature: float = 0.2) -> str:
-    """Send prompt to Ollama and return the full response text."""
-    resp = _ollama_request(prompt, temperature, stream=False)
+def generate(prompt: str, temperature: float = 0.2, model: str | None = None, num_predict: int = 600,
+             think: bool | None = None, timeout: float = 120) -> dict:
+    """Non-streaming generation with Ollama's own counters.
+
+    Returns text, thinking (reasoning models), prompt_tokens, output_tokens, seconds (generation only,
+    model load excluded), tokens_per_s and done_reason ("length" means the token budget ran out).
+    """
+    resp = _ollama_request(prompt, temperature, stream=False, model=model, num_predict=num_predict,
+                           think=think, timeout=timeout)
     try:
-        text = resp.json().get("response", "")
+        data = resp.json()
     except ValueError as e:
         raise LLMError("LLM returned a non-JSON response") from e
+    if data.get("error"):
+        raise LLMError(f"LLM error — {data['error']}")
+    eval_ns = data.get("eval_duration") or 0
+    out_tokens = data.get("eval_count") or 0
+    return {
+        "text": data.get("response", ""),
+        "thinking": data.get("thinking") or "",
+        "prompt_tokens": data.get("prompt_eval_count"),
+        "output_tokens": out_tokens,
+        "seconds": ((data.get("prompt_eval_duration") or 0) + eval_ns) / 1e9,
+        "tokens_per_s": out_tokens / (eval_ns / 1e9) if eval_ns else None,
+        "done_reason": data.get("done_reason"),
+    }
+
+
+def _ollama_generate(prompt: str, temperature: float = 0.2) -> str:
+    """Send prompt to Ollama and return the full response text."""
+    text = generate(prompt, temperature)["text"]
     if not text.strip():
         raise LLMError("LLM returned an empty response")
     return text
@@ -142,6 +171,10 @@ def build_prompt(query: str, hits: list[dict]) -> tuple[str, list[dict]]:
         for i, c in enumerate(trimmed)
     ])
 
+    # Only mention the marker when a source carries it: small models otherwise talk about it anyway
+    concern_rule = (f"\n- If a source is marked {CONCERN_MARK.strip()}, say so whenever you use it"
+                    if any(mark(c) for c in trimmed) else "")
+
     prompt = f"""You are a research assistant summarizing scientific papers about Alzheimer's disease.
 
 Below are excerpts from research papers. Use them to answer the question.
@@ -155,8 +188,7 @@ Instructions:
 - Write 3-5 bullet points, each starting with "- "
 - After each claim, add the source number in brackets, e.g. [1], [2]
 - Only use information from the sources above
-- If asked about personal medical decisions, say "consult a healthcare professional"
-- If a source is marked {CONCERN_MARK.strip()}, say so whenever you use it
+- If asked about personal medical decisions, say "consult a healthcare professional"{concern_rule}
 
 Example format:
 - Amyloid-beta plaques are a key hallmark of Alzheimer's disease [1].

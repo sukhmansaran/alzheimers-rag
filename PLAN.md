@@ -87,6 +87,18 @@ that came in through an ordinary citation-sorted search. PubMed's own markers ar
 - [x] Retraction eval in `evaluate.py`: hard pass/fail, like safety
 - [ ] Blog post 2
 
+## LLM choice (measured, alongside phase 1)
+
+- [x] `python -m app.compare_llms`: every installed Ollama model on the same 28 questions and the same retrieved
+      context, scored with the project's checks, CIs and a paired test against the default. First run: phi4-mini
+      best (0.64 all-pass); four of five alternatives significantly worse; qwen3:4b (reasoning) no better and
+      ~9x slower, 4/28 answers empty.
+- [x] Reading the answers found a prompt bug: the expression-of-concern instruction leaked into a third of
+      phi4-mini's answers. Instruction now conditional; regression test added.
+- [ ] Re-run with the fixed prompt (running); confirm the ranking holds
+- [ ] Claim-level answer judging (does each cited claim follow from its source?), the answer-side counterpart of
+      pooled retrieval judging; the current checks cannot rank models on correctness
+
 ## Phase 3: knowledge graph as an ablation row
 
 - [ ] Use PubTator3 normalised entities/relations + MeSH from phase 1 instead of building extraction

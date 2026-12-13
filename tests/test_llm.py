@@ -141,3 +141,44 @@ def test_hallucination_guard_still_flags_unsupported_claims():
     sources = [{"text": "plasma emtbr-tau reflects tangle pathology"}]
     answer = "Lithium supplements completely reverse cognitive decline within weeks."
     assert llm.check_hallucination(answer, sources)[0].startswith("low_support")
+
+
+def test_generate_passes_model_and_think_and_reports_counters(monkeypatch):
+    sent = {}
+
+    class Resp:
+        status_code = 200
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"response": "- A [1].", "thinking": "hmm", "prompt_eval_count": 900, "eval_count": 50,
+                    "prompt_eval_duration": 3e9, "eval_duration": 10e9, "done_reason": "length"}
+
+    def post(url, json, **kw):
+        sent.update(json)
+        return Resp()
+
+    monkeypatch.setattr(llm.requests, "post", post)
+    g = llm.generate("p", model="other:3b", num_predict=2048, think=True)
+    assert sent["model"] == "other:3b" and sent["think"] is True and sent["options"]["num_predict"] == 2048
+    assert g["output_tokens"] == 50 and g["tokens_per_s"] == 5.0 and g["seconds"] == 13.0
+    assert g["done_reason"] == "length" and g["thinking"] == "hmm"
+
+
+def test_default_request_omits_think(monkeypatch):
+    sent = {}
+
+    class Resp:
+        status_code = 200
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"response": "x"}
+
+    monkeypatch.setattr(llm.requests, "post", lambda url, json, **kw: sent.update(json) or Resp())
+    llm._ollama_generate("p")
+    assert "think" not in sent and sent["model"] == llm.MODEL_NAME

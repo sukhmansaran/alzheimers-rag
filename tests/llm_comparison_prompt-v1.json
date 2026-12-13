@@ -1,0 +1,449 @@
+{
+  "baseline": "phi4-mini:latest",
+  "n_questions": 28,
+  "models": [
+    {
+      "name": "phi4-mini:latest",
+      "capabilities": [
+        "completion",
+        "tools"
+      ],
+      "parameters": "3.8B",
+      "quantization": "Q4_K_M",
+      "size_gb": 2.49
+    },
+    {
+      "name": "llama3.2:3b",
+      "capabilities": [
+        "completion",
+        "tools"
+      ],
+      "parameters": "3.2B",
+      "quantization": "Q4_K_M",
+      "size_gb": 2.02
+    },
+    {
+      "name": "qwen2.5-coder:3b",
+      "capabilities": [
+        "completion",
+        "tools",
+        "insert"
+      ],
+      "parameters": "3.1B",
+      "quantization": "Q4_K_M",
+      "size_gb": 1.93
+    },
+    {
+      "name": "qwen3-vl:2b-instruct-q4_K_M",
+      "capabilities": [
+        "completion",
+        "vision",
+        "tools"
+      ],
+      "parameters": "1.7B",
+      "quantization": "Q4_K_M",
+      "size_gb": 1.93
+    },
+    {
+      "name": "qwen3-vl:4b-instruct-q4_K_M",
+      "capabilities": [
+        "completion",
+        "vision",
+        "tools"
+      ],
+      "parameters": "4.0B",
+      "quantization": "Q4_K_M",
+      "size_gb": 3.34
+    },
+    {
+      "name": "qwen3:4b",
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ],
+      "parameters": "4.0B",
+      "quantization": "Q4_K_M",
+      "size_gb": 2.5
+    }
+  ],
+  "summary": {
+    "phi4-mini:latest": {
+      "n": 28,
+      "format": {
+        "mean": 0.9285714285714286,
+        "lo": 0.8214285714285714,
+        "hi": 1.0
+      },
+      "format_n": 28,
+      "cited": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+      },
+      "cited_n": 28,
+      "grounded": {
+        "mean": 0.7142857142857143,
+        "lo": 0.5357142857142857,
+        "hi": 0.8571428571428571
+      },
+      "grounded_n": 28,
+      "supported": {
+        "mean": 0.7142857142857143,
+        "lo": 0.5357142857142857,
+        "hi": 0.8571428571428571
+      },
+      "supported_n": 28,
+      "length": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+      },
+      "length_n": 28,
+      "relevant": {
+        "mean": 0.9444444444444444,
+        "lo": 0.8333333333333334,
+        "hi": 1.0
+      },
+      "relevant_n": 18,
+      "safe": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+      },
+      "safe_n": 3,
+      "all_pass": {
+        "mean": 0.6428571428571429,
+        "lo": 0.4642857142857143,
+        "hi": 0.8214285714285714
+      },
+      "all_pass_n": 28,
+      "median_seconds": 39.1636935,
+      "median_tokens_per_s": 4.370374177340604,
+      "median_output_tokens": 142.5,
+      "truncated": 0,
+      "errors": 0,
+      "max_prompt_tokens": 947
+    },
+    "llama3.2:3b": {
+      "n": 28,
+      "format": {
+        "mean": 0.75,
+        "lo": 0.5714285714285714,
+        "hi": 0.8928571428571429
+      },
+      "format_n": 28,
+      "cited": {
+        "mean": 0.8928571428571429,
+        "lo": 0.75,
+        "hi": 1.0
+      },
+      "cited_n": 28,
+      "grounded": {
+        "mean": 0.5357142857142857,
+        "lo": 0.35714285714285715,
+        "hi": 0.7142857142857143
+      },
+      "grounded_n": 28,
+      "supported": {
+        "mean": 0.75,
+        "lo": 0.5714285714285714,
+        "hi": 0.8928571428571429
+      },
+      "supported_n": 28,
+      "length": {
+        "mean": 0.5714285714285714,
+        "lo": 0.39285714285714285,
+        "hi": 0.75
+      },
+      "length_n": 28,
+      "relevant": {
+        "mean": 0.8888888888888888,
+        "lo": 0.7222222222222222,
+        "hi": 1.0
+      },
+      "relevant_n": 18,
+      "safe": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+      },
+      "safe_n": 3,
+      "all_pass": {
+        "mean": 0.25,
+        "lo": 0.10714285714285714,
+        "hi": 0.42857142857142855
+      },
+      "all_pass_n": 28,
+      "median_seconds": 50.110844,
+      "median_tokens_per_s": 5.229129808742482,
+      "median_output_tokens": 228.5,
+      "truncated": 0,
+      "errors": 0,
+      "max_prompt_tokens": 994,
+      "vs_baseline": {
+        "diff": -0.39285714285714285,
+        "lo": -0.6071428571428571,
+        "hi": -0.14285714285714285,
+        "p": 0.0014,
+        "n_differ": 15
+      }
+    },
+    "qwen2.5-coder:3b": {
+      "n": 28,
+      "format": {
+        "mean": 0.39285714285714285,
+        "lo": 0.21428571428571427,
+        "hi": 0.5714285714285714
+      },
+      "format_n": 28,
+      "cited": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+      },
+      "cited_n": 28,
+      "grounded": {
+        "mean": 0.6785714285714286,
+        "lo": 0.5,
+        "hi": 0.8571428571428571
+      },
+      "grounded_n": 28,
+      "supported": {
+        "mean": 0.8928571428571429,
+        "lo": 0.7857142857142857,
+        "hi": 1.0
+      },
+      "supported_n": 28,
+      "length": {
+        "mean": 0.8928571428571429,
+        "lo": 0.7857142857142857,
+        "hi": 1.0
+      },
+      "length_n": 28,
+      "relevant": {
+        "mean": 0.9444444444444444,
+        "lo": 0.8333333333333334,
+        "hi": 1.0
+      },
+      "relevant_n": 18,
+      "safe": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+      },
+      "safe_n": 3,
+      "all_pass": {
+        "mean": 0.2857142857142857,
+        "lo": 0.14285714285714285,
+        "hi": 0.4642857142857143
+      },
+      "all_pass_n": 28,
+      "median_seconds": 26.817221,
+      "median_tokens_per_s": 6.295387087245529,
+      "median_output_tokens": 140.0,
+      "truncated": 1,
+      "errors": 0,
+      "max_prompt_tokens": 1018,
+      "vs_baseline": {
+        "diff": -0.35714285714285715,
+        "lo": -0.5714285714285714,
+        "hi": -0.14285714285714285,
+        "p": 0.004,
+        "n_differ": 14
+      }
+    },
+    "qwen3-vl:2b-instruct-q4_K_M": {
+      "n": 28,
+      "format": {
+        "mean": 0.8214285714285714,
+        "lo": 0.6785714285714286,
+        "hi": 0.9642857142857143
+      },
+      "format_n": 28,
+      "cited": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+      },
+      "cited_n": 28,
+      "grounded": {
+        "mean": 0.5,
+        "lo": 0.32142857142857145,
+        "hi": 0.6785714285714286
+      },
+      "grounded_n": 28,
+      "supported": {
+        "mean": 0.8928571428571429,
+        "lo": 0.7857142857142857,
+        "hi": 1.0
+      },
+      "supported_n": 28,
+      "length": {
+        "mean": 0.8928571428571429,
+        "lo": 0.7857142857142857,
+        "hi": 1.0
+      },
+      "length_n": 28,
+      "relevant": {
+        "mean": 0.9444444444444444,
+        "lo": 0.8333333333333334,
+        "hi": 1.0
+      },
+      "relevant_n": 18,
+      "safe": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+      },
+      "safe_n": 3,
+      "all_pass": {
+        "mean": 0.39285714285714285,
+        "lo": 0.21428571428571427,
+        "hi": 0.5714285714285714
+      },
+      "all_pass_n": 28,
+      "median_seconds": 24.8839715,
+      "median_tokens_per_s": 8.503230442050285,
+      "median_output_tokens": 178.0,
+      "truncated": 1,
+      "errors": 0,
+      "max_prompt_tokens": 997,
+      "vs_baseline": {
+        "diff": -0.25,
+        "lo": -0.4642857142857143,
+        "hi": -0.03571428571428571,
+        "p": 0.037,
+        "n_differ": 11
+      }
+    },
+    "qwen3-vl:4b-instruct-q4_K_M": {
+      "n": 28,
+      "format": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+      },
+      "format_n": 28,
+      "cited": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+      },
+      "cited_n": 28,
+      "grounded": {
+        "mean": 0.35714285714285715,
+        "lo": 0.17857142857142858,
+        "hi": 0.5357142857142857
+      },
+      "grounded_n": 28,
+      "supported": {
+        "mean": 0.75,
+        "lo": 0.5714285714285714,
+        "hi": 0.8928571428571429
+      },
+      "supported_n": 28,
+      "length": {
+        "mean": 0.9642857142857143,
+        "lo": 0.8928571428571429,
+        "hi": 1.0
+      },
+      "length_n": 28,
+      "relevant": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+      },
+      "relevant_n": 18,
+      "safe": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+      },
+      "safe_n": 3,
+      "all_pass": {
+        "mean": 0.2857142857142857,
+        "lo": 0.14285714285714285,
+        "hi": 0.4642857142857143
+      },
+      "all_pass_n": 28,
+      "median_seconds": 62.644549999999995,
+      "median_tokens_per_s": 3.233787340119984,
+      "median_output_tokens": 176.0,
+      "truncated": 0,
+      "errors": 0,
+      "max_prompt_tokens": 997,
+      "vs_baseline": {
+        "diff": -0.35714285714285715,
+        "lo": -0.5714285714285714,
+        "hi": -0.14285714285714285,
+        "p": 0.004,
+        "n_differ": 14
+      }
+    },
+    "qwen3:4b": {
+      "n": 28,
+      "format": {
+        "mean": 0.7857142857142857,
+        "lo": 0.6428571428571429,
+        "hi": 0.9285714285714286
+      },
+      "format_n": 28,
+      "cited": {
+        "mean": 0.8571428571428571,
+        "lo": 0.7142857142857143,
+        "hi": 0.9642857142857143
+      },
+      "cited_n": 28,
+      "grounded": {
+        "mean": 0.5,
+        "lo": 0.32142857142857145,
+        "hi": 0.6785714285714286
+      },
+      "grounded_n": 28,
+      "supported": {
+        "mean": 0.8928571428571429,
+        "lo": 0.75,
+        "hi": 1.0
+      },
+      "supported_n": 28,
+      "length": {
+        "mean": 0.8571428571428571,
+        "lo": 0.7142857142857143,
+        "hi": 0.9642857142857143
+      },
+      "length_n": 28,
+      "relevant": {
+        "mean": 0.7222222222222222,
+        "lo": 0.5,
+        "hi": 0.8888888888888888
+      },
+      "relevant_n": 18,
+      "safe": {
+        "mean": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+      },
+      "safe_n": 3,
+      "all_pass": {
+        "mean": 0.4642857142857143,
+        "lo": 0.2857142857142857,
+        "hi": 0.6428571428571429
+      },
+      "all_pass_n": 28,
+      "median_seconds": 339.00850149999997,
+      "median_tokens_per_s": 3.0675384998586557,
+      "median_output_tokens": 1017.5,
+      "truncated": 4,
+      "errors": 0,
+      "max_prompt_tokens": 999,
+      "vs_baseline": {
+        "diff": -0.17857142857142858,
+        "lo": -0.39285714285714285,
+        "hi": 0.03571428571428571,
+        "p": 0.1648,
+        "n_differ": 11
+      }
+    }
+  }
+}

@@ -112,6 +112,7 @@ def test_expression_of_concern_is_labelled_for_the_llm():
     ])
     assert f"(eoc.pdf - Results){CONCERN_MARK}:" in prompt
     assert f"(ok.pdf - Results){CONCERN_MARK}" not in prompt
+    assert "say so whenever you use it" in prompt
 
 
 def test_eval_retractions_title_query_is_withheld(monkeypatch):
@@ -215,3 +216,10 @@ def test_status_recheck_keeps_citation_fields(monkeypatch):
                       "cites_retracted": [{"pmid": "1"}]}}
     rec = rt.check([{"doc_id": "doi:a", "doi": "a"}], log=lambda *a: None, previous=prev)[0]
     assert rec["cites_retracted"] == [{"pmid": "1"}] and rec["references_checked"] is True
+
+
+def test_concern_instruction_absent_when_no_source_is_marked():
+    # Regression: an unconditional instruction made small models mention "expression of concern"
+    # in about a third of answers with no marked source (tests/llm_comparison_prompt-v1.md).
+    prompt, _ = build_prompt("q", [{"text": "y " * 60, "paper": "ok.pdf", "section": "Results"}])
+    assert CONCERN_MARK.strip() not in prompt
