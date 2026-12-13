@@ -30,7 +30,8 @@ class LLMError(RuntimeError):
 
 
 def _ollama_request(prompt: str, temperature: float, stream: bool, model: str | None = None,
-                    num_predict: int = 600, think: bool | None = None, timeout: float = 120) -> requests.Response:
+                    num_predict: int = 600, think: bool | None = None, timeout: float = 120,
+                    fmt: dict | str | None = None) -> requests.Response:
     """POST to Ollama; translate connection/HTTP failures into LLMError."""
     model = model or MODEL_NAME
     body = {
@@ -44,6 +45,8 @@ def _ollama_request(prompt: str, temperature: float, stream: bool, model: str | 
     }
     if think is not None:
         body["think"] = think
+    if fmt is not None:
+        body["format"] = fmt   # "json" or a JSON schema: Ollama constrains the output to it
     try:
         resp = requests.post(OLLAMA_URL, json=body, timeout=timeout, stream=stream)
         if resp.status_code == 404:
@@ -60,14 +63,14 @@ def _ollama_request(prompt: str, temperature: float, stream: bool, model: str | 
 
 
 def generate(prompt: str, temperature: float = 0.2, model: str | None = None, num_predict: int = 600,
-             think: bool | None = None, timeout: float = 120) -> dict:
+             think: bool | None = None, timeout: float = 120, fmt: dict | str | None = None) -> dict:
     """Non-streaming generation with Ollama's own counters.
 
     Returns text, thinking (reasoning models), prompt_tokens, output_tokens, seconds (generation only,
     model load excluded), tokens_per_s and done_reason ("length" means the token budget ran out).
     """
     resp = _ollama_request(prompt, temperature, stream=False, model=model, num_predict=num_predict,
-                           think=think, timeout=timeout)
+                           think=think, timeout=timeout, fmt=fmt)
     try:
         data = resp.json()
     except ValueError as e:
