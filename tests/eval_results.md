@@ -1,9 +1,45 @@
 # RAG Evaluation Results
 
+## Run: 2026-12-13 — the 44 legacy questions on a 448-paper corpus (lower bound, labels incomplete)
+
+Corpus: the 13 preprint PDFs + 435 papers from `corpus/live.jsonl` (manifest sha256 359a89d71bc5; 199 full text
+from the PMC OA subset, 236 abstract-only), 3,332 chunks. Same 44 questions, same 9 variants:
+[ablation_results_live448.md](ablation_results_live448.md). **This corpus is not frozen and these numbers are
+not a result to quote**; they show what the expansion does to the existing evaluation.
+
+| Adopted system | 13 papers | 448 papers |
+|---|---|---|
+| MRR@5, all (44) | 0.966 [0.909, 1.000] | 0.689 [0.568, 0.801] |
+| MRR@5, hard (15) | 0.900 [0.733, 1.000] | 0.428 [0.239, 0.628] |
+| recall@10, all | 0.992 | 0.847 |
+
+**Most of the drop is missing labels, not worse retrieval.** The labels name only the original 13 papers.
+Only 7 of 44 questions lose their labelled paper from the top 5; the MRR fall comes mostly from it being
+pushed down by other papers, and several of those are correct answers:
+
+- "Is ARIA during anti-amyloid therapy linked to APOE genotype?" → lecanemab-discontinuation ARIA paper,
+  donanemab ARIA secondary analysis, lecanemab phase 3 safety update. All answer it; scored as a miss.
+- "Is brain swelling or bleeding a side effect of the new antibody drugs…?" → lecanemab safety update,
+  TRAILBLAZER-ALZ 2. Correct; scored as a miss.
+- Real misses also occur: "Are blood tests for dementia equally reliable in Black, Asian and Hispanic patients?"
+  → a paper on trial-recruitment disparities, which does not answer it.
+
+So 0.428 is a lower bound. The fix is pooled judging (PLAN.md, phase 1): judge the top 10 of every variant
+for every question, so any paper that answers counts.
+
+**What the variant comparison says at this size:** with incomplete labels, nothing is significant, including
+the whole MiniLM-dense → adopted progression (overall ΔMRR +0.105, p=0.094; hard +0.056, p=0.61). Missing
+labels add noise to every system equally, which is why they have to be fixed before the ablation is re-run.
+Two directions do carry over from 13 papers: BM25 raises MiniLM's recall@10 (+0.125, p=0.003), and adds
+nothing measurable to bge-small (ΔMRR −0.025, p=0.38).
+
+**Length bias is real:** full-text papers have a median of 13 chunks, abstract-only papers 1, so full-text papers have
+~13× more chances to be retrieved. 92% of chunks come from full text. Phase 1 reports metrics split by access.
+
 ## Run: 2026-12-13 — the same table with confidence intervals (13 papers, 163 chunks, 44 questions)
 
 `python -m app.evaluate --retrieval-only` and `python -m app.ablation` (full tables:
-[ablation_results.md](ablation_results.md), per-query data: [ablation_results.json](ablation_results.json)).
+[ablation_results_13papers.md](ablation_results_13papers.md), per-query data: [ablation_results_13papers.json](ablation_results_13papers.json)).
 No retrieval change, so the adopted numbers are identical to the 2026-11-04 run: overall MRR@5 0.966,
 hard MRR@5 0.900, hard hit@5 14/15. Labels now match on `doc_id` (preprint DOI) instead of file name.
 

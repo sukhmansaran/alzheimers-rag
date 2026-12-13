@@ -70,3 +70,10 @@ def test_shipped_labels_all_resolve_to_doc_ids():
     qs = load_labelled_queries()
     assert len(qs) >= 44
     assert all(e.startswith(("doi:", "pmid:", "pmcid:", "file:")) for q in qs for e in q["expected"])
+
+
+def test_ablation_results_name_is_per_corpus():
+    from app.ablation import results_name
+    assert results_name({"papers": 13, "manifest": None}) == "13papers"
+    assert results_name({"papers": 448, "manifest": "corpus/live.jsonl"}) == "live448"
+    assert results_name({"papers": 460, "manifest": "corpus/v2.jsonl"}) == "v2-460"

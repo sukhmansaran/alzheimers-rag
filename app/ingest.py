@@ -1,8 +1,16 @@
 """
-Ingestion pipeline: PDF → sections → chunks → embeddings → FAISS index.
+Ingestion pipeline: PDFs (data/) + manifest records (corpus/*.jsonl, text in data/epmc/)
+→ sections → chunks → embeddings → FAISS index.
+
+Usage:
+    python -m app.ingest                               # PDFs in data/ only
+    python -m app.ingest --manifest corpus/v2.jsonl    # PDFs + every manifest record with cached text
 """
+import argparse
+import hashlib
 import json
 import os
+import sys
 
 import faiss
 import numpy as np
@@ -10,6 +18,8 @@ import pdfplumber
 from dotenv import load_dotenv
 from sentence_transformers import SentenceTransformer
 
+from app.corpus import load_manifest, manifest_sha, text_paths
+from app.sources.jats import parse_jats
 from app.utils import (
     PROJECT_ROOT,
     chunk_text_weighted,
@@ -30,6 +40,7 @@ PROCESSED_DIR = os.path.join(PROJECT_ROOT, "processed")
 CHUNKS_PATH = os.path.join(PROCESSED_DIR, "chunks.json")
 INDEX_PATH = os.path.join(PROCESSED_DIR, "embeddings.faiss")
 INDEX_META_PATH = os.path.join(PROCESSED_DIR, "index_meta.json")
+EMBED_CACHE_PATH = os.path.join(PROCESSED_DIR, "embed_cache.npz")
 
 # bge-small reads 512 tokens per chunk (MiniLM truncated at 256, ~1/3 of a chunk) and scored
 # best on the labelled eval. Queries get bge's retrieval instruction; passages are embedded as-is.
@@ -108,6 +119,41 @@ def extract_text(pdf_path: str) -> str:
     return "\n".join(pages)
 
 
+def chunks_from_sections(sections: list[dict], paper: str, doc_id: str, extra: dict | None = None,
+                         require_answerable: bool = True) -> list[dict]:
+    """Section-aware chunks with the same quality filters for every source.
+
+    require_answerable=False for abstract-only records: is_answerable() drops text containing
+    phrases like "is the most common", which opens many abstracts, and an abstract is the whole paper.
+    """
+    all_chunks = []
+    for sec in sections:
+        # Skip only actual garbage sections
+        if sec["section"] in SKIP_SECTIONS:
+            continue
+        # Chunk with section-aware weighting
+        for chunk_info in chunk_text_weighted(sec["text"], sec["section"]):
+            cleaned = clean_text(chunk_info["text"])
+            if not cleaned:
+                continue
+            if is_reference_noise(cleaned) or is_bad_chunk(cleaned):
+                continue
+            if require_answerable and not is_answerable(cleaned):
+                continue
+            if len(set(cleaned.split())) < 15:
+                continue
+            all_chunks.append({
+                "text": cleaned,
+                "paper": paper,
+                "doc_id": doc_id,
+                "section": chunk_info["section"],
+                "weight": chunk_info["weight"],
+                "word_count": len(cleaned.split()),
+                **(extra or {}),
+            })
+    return all_chunks
+
+
 def process_pdf(pdf_path: str) -> list[dict]:
     """Parse one PDF into metadata-rich chunks."""
     paper = os.path.basename(pdf_path)
@@ -117,37 +163,48 @@ def process_pdf(pdf_path: str) -> list[dict]:
         return []
 
     # Detect sections on raw text (needs newlines for heading detection)
-    sections = detect_sections(raw)
-    all_chunks = []
-    for sec in sections:
-        # Skip only actual garbage sections
-        if sec["section"] in SKIP_SECTIONS:
-            continue
-        # Chunk with section-aware weighting
-        texts = chunk_text_weighted(sec["text"], sec["section"])
-        for chunk_info in texts:
-            cleaned = clean_text(chunk_info["text"])
-            if not cleaned:
-                continue
-            if is_reference_noise(cleaned) or is_bad_chunk(cleaned):
-                continue
-            if not is_answerable(cleaned):
-                continue
-            if len(set(cleaned.split())) < 15:
-                continue
-            all_chunks.append({
-                "text": cleaned,
-                "paper": paper,
-                "doc_id": doc_id_from_filename(paper),
-                "section": chunk_info["section"],
-                "weight": chunk_info["weight"],
-                "word_count": len(cleaned.split()),
-            })
+    all_chunks = chunks_from_sections(detect_sections(raw), paper, doc_id_from_filename(paper),
+                                      extra={"access": "fulltext"})
     print(f"  {paper} → chunks kept: {len(all_chunks)}")
     return all_chunks
 
 
-def run_ingestion():
+def process_record(record: dict, text_dir: str | None = None) -> list[dict]:
+    """Chunks for one manifest record from its cached text: JATS full text if present, else the abstract."""
+    xml_path, abs_path = text_paths(record) if text_dir is None else text_paths(record, text_dir)
+    extra = {"title": record.get("title"), "year": record.get("year"), "integrity": record.get("integrity", "ok")}
+    paper = record.get("title") or record["doc_id"]
+    if os.path.exists(xml_path):
+        with open(xml_path, encoding="utf-8") as f:
+            parsed = parse_jats(f.read())
+        return chunks_from_sections(parsed["sections"], paper, record["doc_id"], {**extra, "access": "fulltext"})
+    if os.path.exists(abs_path):
+        with open(abs_path, encoding="utf-8") as f:
+            text = f.read().strip()
+        return chunks_from_sections([{"section": "Abstract", "text": text}], paper, record["doc_id"],
+                                    {**extra, "access": "abstract"}, require_answerable=False)
+    return []
+
+
+def embed_with_cache(model, texts: list[str], model_name: str, cache_path: str = EMBED_CACHE_PATH) -> np.ndarray:
+    """Encode texts, reusing vectors cached by (model, text) hash so re-ingest only embeds new chunks."""
+    keys = [hashlib.sha1(f"{model_name}\0{t}".encode()).hexdigest() for t in texts]
+    cache: dict[str, np.ndarray] = {}
+    if os.path.exists(cache_path):
+        with np.load(cache_path) as z:
+            cache = dict(zip(z["keys"].tolist(), z["vecs"], strict=True))
+    missing = [i for i, k in enumerate(keys) if k not in cache]
+    print(f"Embeddings: {len(texts) - len(missing)} cached, {len(missing)} to compute")
+    if missing:
+        new = model.encode([texts[i] for i in missing], batch_size=32, show_progress_bar=True, convert_to_numpy=True)
+        for i, v in zip(missing, new, strict=True):
+            cache[keys[i]] = np.asarray(v, dtype=np.float32)
+        os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+        np.savez(cache_path, keys=np.array(list(cache.keys())), vecs=np.stack(list(cache.values())))
+    return np.stack([cache[k] for k in keys]).astype(np.float32)
+
+
+def run_ingestion(manifest: str | None = None):
     """Full ingestion pipeline."""
     os.makedirs(PROCESSED_DIR, exist_ok=True)
 
@@ -165,6 +222,23 @@ def run_ingestion():
             continue
         all_chunks.extend(chunks)
 
+    # 1b. Manifest records (a PDF of the same paper wins: same doc_id)
+    if manifest:
+        have = {c["doc_id"] for c in all_chunks}
+        records = [r for r in load_manifest(manifest) if r["doc_id"] not in have]
+        counts = {"fulltext": 0, "abstract": 0, "no_text": 0, "failed": 0}
+        for r in records:
+            try:
+                chunks = process_record(r)
+            except ValueError as e:  # malformed XML for one record shouldn't abort the run
+                print(f"  ⚠ Failed to parse {r['doc_id']}: {e}")
+                counts["failed"] += 1
+                continue
+            counts[chunks[0]["access"] if chunks else "no_text"] += 1
+            all_chunks.extend(chunks)
+        print(f"Manifest {manifest}: {len(records)} records → {counts} "
+              "(no_text: not fetched yet, or nothing survived filtering; run python -m app.corpus fetch)")
+
     if not all_chunks:
         raise SystemExit("No chunks produced — add readable PDFs to data/ and re-run.")
 
@@ -177,11 +251,9 @@ def run_ingestion():
     # 2. Embed
     print(f"Loading embedding model: {EMBED_MODEL}")
     model = SentenceTransformer(EMBED_MODEL, token=HF_TOKEN)
-    texts = [c["text"] for c in all_chunks]
-    embeddings = model.encode(texts, batch_size=32, show_progress_bar=True, convert_to_numpy=True)
+    embeddings = embed_with_cache(model, [c["text"] for c in all_chunks], EMBED_MODEL)
 
     # 3. FAISS index (cosine similarity via normalized IP)
-    embeddings = np.array(embeddings, dtype=np.float32)
     faiss.normalize_L2(embeddings)
     dim = embeddings.shape[1]
     index = faiss.IndexFlatIP(dim)
@@ -196,10 +268,18 @@ def run_ingestion():
 
     # 5. Record which model built the index (checked at load time)
     with open(INDEX_META_PATH, "w", encoding="utf-8") as f:
-        json.dump({"embed_model": EMBED_MODEL, "chunks": len(all_chunks), "dim": dim}, f, indent=2)
+        json.dump({
+            "embed_model": EMBED_MODEL, "chunks": len(all_chunks), "dim": dim,
+            "papers": len({c["doc_id"] for c in all_chunks}),
+            "manifest": os.path.relpath(manifest, PROJECT_ROOT).replace(os.sep, "/") if manifest else None,
+            "manifest_sha256": manifest_sha(manifest) if manifest else None,
+        }, f, indent=2)
 
     print("✅ Ingestion complete.")
 
 
 if __name__ == "__main__":
-    run_ingestion()
+    sys.stdout.reconfigure(encoding="utf-8")  # → and ⚠ in progress lines; safe when redirected
+    ap = argparse.ArgumentParser(description="Build processed/ (chunks + FAISS index).")
+    ap.add_argument("--manifest", help="also ingest records from this corpus manifest (text from app.corpus fetch)")
+    run_ingestion(ap.parse_args().manifest)

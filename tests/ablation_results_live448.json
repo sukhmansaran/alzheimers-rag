@@ -1,0 +1,4454 @@
+{
+ "corpus": {
+  "papers": 448,
+  "chunks": 3332,
+  "sha256": "3173261ad3ee",
+  "manifest": "corpus/live.jsonl",
+  "manifest_sha256": "359a89d71bc5"
+ },
+ "eval_set": {
+  "path": "app/eval_queries.json",
+  "sha256": "9c0e85501161",
+  "split": "all",
+  "questions": 44
+ },
+ "variants": [
+  {
+   "name": "minilm-dense",
+   "label": "MiniLM, dense, old prefix",
+   "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+   "hybrid": false,
+   "query_prefix": "Alzheimer's disease research: ",
+   "min_score": 0.0,
+   "cross_encoder": null,
+   "by_level": {
+    "all": {
+     "total": 44,
+     "hits": 31,
+     "hit": 0.7045454545454546,
+     "hit_ci": {
+      "mean": 0.7045454545454546,
+      "lo": 0.5681818181818182,
+      "hi": 0.8409090909090909
+     },
+     "rr": 0.5840909090909091,
+     "rr_ci": {
+      "mean": 0.5840909090909091,
+      "lo": 0.44846590909090905,
+      "hi": 0.7155397727272726
+     },
+     "ndcg": 0.6195328759617937,
+     "ndcg_ci": {
+      "mean": 0.6195328759617937,
+      "lo": 0.4983513014888281,
+      "hi": 0.7360645071178235
+     },
+     "recall": 0.7405303030303029,
+     "recall_ci": {
+      "mean": 0.7405303030303029,
+      "lo": 0.6136363636363636,
+      "hi": 0.856060606060606
+     }
+    },
+    "easy": {
+     "total": 29,
+     "hits": 24,
+     "hit": 0.8275862068965517,
+     "hit_ci": {
+      "mean": 0.8275862068965517,
+      "lo": 0.6896551724137931,
+      "hi": 0.9655172413793104
+     },
+     "rr": 0.6936781609195402,
+     "rr_ci": {
+      "mean": 0.6936781609195402,
+      "lo": 0.5442528735632184,
+      "hi": 0.8362068965517241
+     },
+     "ndcg": 0.7245967278434414,
+     "ndcg_ci": {
+      "mean": 0.7245967278434414,
+      "lo": 0.5860482169242619,
+      "hi": 0.8533038434037693
+     },
+     "recall": 0.8304597701149425,
+     "recall_ci": {
+      "mean": 0.8304597701149425,
+      "lo": 0.6954022988505746,
+      "hi": 0.942528735632184
+     }
+    },
+    "hard": {
+     "total": 15,
+     "hits": 7,
+     "hit": 0.4666666666666667,
+     "hit_ci": {
+      "mean": 0.4666666666666667,
+      "lo": 0.2,
+      "hi": 0.7333333333333333
+     },
+     "rr": 0.3722222222222222,
+     "rr_ci": {
+      "mean": 0.3722222222222222,
+      "lo": 0.15,
+      "hi": 0.6166666666666667
+     },
+     "ndcg": 0.4164094289906081,
+     "ndcg_ci": {
+      "mean": 0.4164094289906081,
+      "lo": 0.2164094289906081,
+      "hi": 0.6285741379700791
+     },
+     "recall": 0.5666666666666667,
+     "recall_ci": {
+      "mean": 0.5666666666666667,
+      "lo": 0.3333333333333333,
+      "hi": 0.8
+     }
+    }
+   },
+   "per_query": [
+    {
+     "q": "Does repetitive transcranial magnetic stimulation improve cognition in Alzheimer's patients?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What non-invasive brain stimulation therapies have been tested for Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What adverse events were seen in patients receiving lecanemab?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is ARIA during anti-amyloid therapy linked to APOE genotype?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Can brain organoids be used as a source of amyloid-beta oligomers?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How were amyloid-beta oligomers separated from organoid conditioned media?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do excitatory neurons in the prefrontal cortex degenerate across stages of Alzheimer's according to single-nucleus RNA sequencing?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which kinases and phosphatases become dysregulated as neurons degenerate in Alzheimer's?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do blood biomarkers for Alzheimer's perform consistently across ethnoracial groups?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Does country income level affect blood biomarker results in Alzheimer's studies?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How accurate are machine learning and deep learning models at diagnosing Alzheimer's or MCI?",
+     "level": "easy",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "What AUC do AI models achieve for early detection of Alzheimer's disease?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Can a healthy lifestyle offset high genetic risk for dementia?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How does a polygenic risk score combine with modifiable risk factors to predict dementia?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Which modifiable risk factors are linked to neuropsychiatric symptoms in Alzheimer's?",
+     "level": "easy",
+     "rank": 4,
+     "hit": 1.0,
+     "rr": 0.25,
+     "ndcg": 0.43067655807339306,
+     "recall": 1.0
+    },
+    {
+     "q": "Is APOE e4 carrier status associated with agitation, depression or other neuropsychiatric symptoms?",
+     "level": "easy",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "How does protein expression differ between typical and atypical Alzheimer's subtypes in postmortem brain?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What did NULISA targeted proteomics reveal in postmortem Alzheimer's brain tissue?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Does type 2 diabetes increase the risk of Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.6131471927654584,
+     "recall": 0.5
+    },
+    {
+     "q": "What is the incidence of Alzheimer's among people with type 2 diabetes?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do chimpanzees show Alzheimer's-related biomarker changes with age?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Are serum amyloid biomarkers associated with cortical atrophy in non-human primates?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do CSF and plasma biomarkers change over time in the placebo arm of an Alzheimer's trial?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What sample sizes are needed to detect treatment effects on fluid biomarkers in Alzheimer's trials?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is plasma eMTBR-tau more accurate than p-tau217 for classifying Braak stage?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which blood test reflects neurofibrillary tangle burden rather than amyloid plaque load?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.3010299956639812,
+     "recall": 1.0
+    },
+    {
+     "q": "What blood biomarkers are used to detect Alzheimer's disease?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.123151194370365,
+     "recall": 0.25
+    },
+    {
+     "q": "What treatments for Alzheimer's disease have been studied?",
+     "level": "easy",
+     "rank": 5,
+     "hit": 1.0,
+     "rr": 0.2,
+     "ndcg": 0.18154179253735267,
+     "recall": 0.3333333333333333
+    },
+    {
+     "q": "What modifiable risk factors are associated with Alzheimer's disease?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.7328286204777911,
+     "recall": 1.0
+    },
+    {
+     "q": "Can magnetic pulses applied to the scalp help memory in people with dementia?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is brain swelling or bleeding a side effect of the new antibody drugs that clear plaques?",
+     "level": "hard",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "Do patients who live far from a hospital have more complications from infusion treatment?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Can lab-grown mini brains made from stem cells reproduce the toxic protein clumps seen in patients?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.38685280723454163,
+     "recall": 1.0
+    },
+    {
+     "q": "Why do some nerve cells in the same brain look healthy while others are already dying?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are blood tests for dementia equally reliable in Black, Asian and Hispanic patients?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Can computer algorithms spot dementia early from brain scans or clinical data?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "If dementia runs in my family, can exercise and not smoking still lower my chances?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What makes people with Alzheimer's more likely to develop depression, anxiety or aggression?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Why do some people get Alzheimer's before 65 with language or visual problems instead of memory loss?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are people with high blood sugar more likely to get Alzheimer's?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.6131471927654584,
+     "recall": 0.5
+    },
+    {
+     "q": "Do our closest ape relatives develop brain changes like human dementia as they get older?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How much do dementia markers drift naturally in untreated patients, and how many participants does a drug study need?",
+     "level": "hard",
+     "rank": 4,
+     "hit": 1.0,
+     "rr": 0.25,
+     "ndcg": 0.43067655807339306,
+     "recall": 1.0
+    },
+    {
+     "q": "Can a blood sample taken years before death predict what the brain looks like at autopsy?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.31546487678572877,
+     "recall": 1.0
+    },
+    {
+     "q": "Which brain regions show different protein patterns depending on where tangles accumulate?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    }
+   ]
+  },
+  {
+   "name": "minilm-hybrid",
+   "label": "MiniLM + BM25, old prefix",
+   "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+   "hybrid": true,
+   "query_prefix": "Alzheimer's disease research: ",
+   "min_score": 0.0,
+   "cross_encoder": null,
+   "by_level": {
+    "all": {
+     "total": 44,
+     "hits": 35,
+     "hit": 0.7954545454545454,
+     "hit_ci": {
+      "mean": 0.7954545454545454,
+      "lo": 0.6818181818181818,
+      "hi": 0.9090909090909091
+     },
+     "rr": 0.6253787878787879,
+     "rr_ci": {
+      "mean": 0.6253787878787879,
+      "lo": 0.5015151515151515,
+      "hi": 0.7431912878787879
+     },
+     "ndcg": 0.6901515333564664,
+     "ndcg_ci": {
+      "mean": 0.6901515333564664,
+      "lo": 0.5838337718151114,
+      "hi": 0.78809542203528
+     },
+     "recall": 0.8655303030303031,
+     "recall_ci": {
+      "mean": 0.8655303030303031,
+      "lo": 0.7651515151515151,
+      "hi": 0.9507575757575757
+     }
+    },
+    "easy": {
+     "total": 29,
+     "hits": 26,
+     "hit": 0.896551724137931,
+     "hit_ci": {
+      "mean": 0.896551724137931,
+      "lo": 0.7931034482758621,
+      "hi": 1.0
+     },
+     "rr": 0.8045977011494252,
+     "rr_ci": {
+      "mean": 0.8045977011494252,
+      "lo": 0.6781609195402298,
+      "hi": 0.9137931034482759
+     },
+     "ndcg": 0.8431960419323271,
+     "ndcg_ci": {
+      "mean": 0.8431960419323271,
+      "lo": 0.7439378881460487,
+      "hi": 0.9303163414014853
+     },
+     "recall": 0.9511494252873562,
+     "recall_ci": {
+      "mean": 0.9511494252873562,
+      "lo": 0.8764367816091954,
+      "hi": 1.0
+     }
+    },
+    "hard": {
+     "total": 15,
+     "hits": 9,
+     "hit": 0.6,
+     "hit_ci": {
+      "mean": 0.6,
+      "lo": 0.3333333333333333,
+      "hi": 0.8666666666666667
+     },
+     "rr": 0.2788888888888889,
+     "rr_ci": {
+      "mean": 0.2788888888888889,
+      "lo": 0.12666666666666665,
+      "hi": 0.4566666666666667
+     },
+     "ndcg": 0.39426548344313544,
+     "ndcg_ci": {
+      "mean": 0.39426548344313544,
+      "lo": 0.2404939103509535,
+      "hi": 0.5569071771879562
+     },
+     "recall": 0.7,
+     "recall_ci": {
+      "mean": 0.7,
+      "lo": 0.4666666666666667,
+      "hi": 0.9
+     }
+    }
+   },
+   "per_query": [
+    {
+     "q": "Does repetitive transcranial magnetic stimulation improve cognition in Alzheimer's patients?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What non-invasive brain stimulation therapies have been tested for Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What adverse events were seen in patients receiving lecanemab?",
+     "level": "easy",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Is ARIA during anti-amyloid therapy linked to APOE genotype?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.31546487678572877,
+     "recall": 1.0
+    },
+    {
+     "q": "Can brain organoids be used as a source of amyloid-beta oligomers?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How were amyloid-beta oligomers separated from organoid conditioned media?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do excitatory neurons in the prefrontal cortex degenerate across stages of Alzheimer's according to single-nucleus RNA sequencing?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which kinases and phosphatases become dysregulated as neurons degenerate in Alzheimer's?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do blood biomarkers for Alzheimer's perform consistently across ethnoracial groups?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Does country income level affect blood biomarker results in Alzheimer's studies?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How accurate are machine learning and deep learning models at diagnosing Alzheimer's or MCI?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "What AUC do AI models achieve for early detection of Alzheimer's disease?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Can a healthy lifestyle offset high genetic risk for dementia?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How does a polygenic risk score combine with modifiable risk factors to predict dementia?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which modifiable risk factors are linked to neuropsychiatric symptoms in Alzheimer's?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is APOE e4 carrier status associated with agitation, depression or other neuropsychiatric symptoms?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How does protein expression differ between typical and atypical Alzheimer's subtypes in postmortem brain?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What did NULISA targeted proteomics reveal in postmortem Alzheimer's brain tissue?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Does type 2 diabetes increase the risk of Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.8315546295836225,
+     "recall": 1.0
+    },
+    {
+     "q": "What is the incidence of Alzheimer's among people with type 2 diabetes?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do chimpanzees show Alzheimer's-related biomarker changes with age?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Are serum amyloid biomarkers associated with cortical atrophy in non-human primates?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do CSF and plasma biomarkers change over time in the placebo arm of an Alzheimer's trial?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What sample sizes are needed to detect treatment effects on fluid biomarkers in Alzheimer's trials?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is plasma eMTBR-tau more accurate than p-tau217 for classifying Braak stage?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which blood test reflects neurofibrillary tangle burden rather than amyloid plaque load?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "What blood biomarkers are used to detect Alzheimer's disease?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.11751610475642714,
+     "recall": 0.25
+    },
+    {
+     "q": "What treatments for Alzheimer's disease have been studied?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.1480409554829326,
+     "recall": 0.3333333333333333
+    },
+    {
+     "q": "What modifiable risk factors are associated with Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.8854598815714874,
+     "recall": 1.0
+    },
+    {
+     "q": "Can magnetic pulses applied to the scalp help memory in people with dementia?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is brain swelling or bleeding a side effect of the new antibody drugs that clear plaques?",
+     "level": "hard",
+     "rank": 4,
+     "hit": 1.0,
+     "rr": 0.25,
+     "ndcg": 0.43067655807339306,
+     "recall": 1.0
+    },
+    {
+     "q": "Do patients who live far from a hospital have more complications from infusion treatment?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.3333333333333333,
+     "recall": 1.0
+    },
+    {
+     "q": "Can lab-grown mini brains made from stem cells reproduce the toxic protein clumps seen in patients?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.3333333333333333,
+     "recall": 1.0
+    },
+    {
+     "q": "Why do some nerve cells in the same brain look healthy while others are already dying?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are blood tests for dementia equally reliable in Black, Asian and Hispanic patients?",
+     "level": "hard",
+     "rank": 5,
+     "hit": 1.0,
+     "rr": 0.2,
+     "ndcg": 0.43067655807339306,
+     "recall": 1.0
+    },
+    {
+     "q": "Can computer algorithms spot dementia early from brain scans or clinical data?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "If dementia runs in my family, can exercise and not smoking still lower my chances?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What makes people with Alzheimer's more likely to develop depression, anxiety or aggression?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Why do some people get Alzheimer's before 65 with language or visual problems instead of memory loss?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are people with high blood sugar more likely to get Alzheimer's?",
+     "level": "hard",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.3065735963827292,
+     "recall": 0.5
+    },
+    {
+     "q": "Do our closest ape relatives develop brain changes like human dementia as they get older?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "How much do dementia markers drift naturally in untreated patients, and how many participants does a drug study need?",
+     "level": "hard",
+     "rank": 5,
+     "hit": 1.0,
+     "rr": 0.2,
+     "ndcg": 0.38685280723454163,
+     "recall": 1.0
+    },
+    {
+     "q": "Can a blood sample taken years before death predict what the brain looks like at autopsy?",
+     "level": "hard",
+     "rank": 5,
+     "hit": 1.0,
+     "rr": 0.2,
+     "ndcg": 0.43067655807339306,
+     "recall": 1.0
+    },
+    {
+     "q": "Which brain regions show different protein patterns depending on where tangles accumulate?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    }
+   ]
+  },
+  {
+   "name": "minilm-dense-ce",
+   "label": "MiniLM, dense + cross-encoder, old prefix",
+   "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+   "hybrid": false,
+   "query_prefix": "Alzheimer's disease research: ",
+   "min_score": 0.0,
+   "cross_encoder": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+   "by_level": {
+    "all": {
+     "total": 44,
+     "hits": 33,
+     "hit": 0.75,
+     "hit_ci": {
+      "mean": 0.75,
+      "lo": 0.6136363636363636,
+      "hi": 0.8636363636363636
+     },
+     "rr": 0.6257575757575757,
+     "rr_ci": {
+      "mean": 0.6257575757575757,
+      "lo": 0.4977083333333333,
+      "hi": 0.7507575757575757
+     },
+     "ndcg": 0.6342319687842285,
+     "ndcg_ci": {
+      "mean": 0.6342319687842285,
+      "lo": 0.5111570542364624,
+      "hi": 0.7515227511182258
+     },
+     "recall": 0.7178030303030303,
+     "recall_ci": {
+      "mean": 0.7178030303030303,
+      "lo": 0.587121212121212,
+      "hi": 0.8352746212121205
+     }
+    },
+    "easy": {
+     "total": 29,
+     "hits": 25,
+     "hit": 0.8620689655172413,
+     "hit_ci": {
+      "mean": 0.8620689655172413,
+      "lo": 0.7241379310344828,
+      "hi": 0.9655172413793104
+     },
+     "rr": 0.7931034482758621,
+     "rr_ci": {
+      "mean": 0.7931034482758621,
+      "lo": 0.6551724137931034,
+      "hi": 0.9137931034482759
+     },
+     "ndcg": 0.7795637986346582,
+     "ndcg_ci": {
+      "mean": 0.7795637986346582,
+      "lo": 0.6456066373639054,
+      "hi": 0.8958355784360751
+     },
+     "recall": 0.8304597701149425,
+     "recall_ci": {
+      "mean": 0.8304597701149425,
+      "lo": 0.6954022988505746,
+      "hi": 0.942528735632184
+     }
+    },
+    "hard": {
+     "total": 15,
+     "hits": 8,
+     "hit": 0.5333333333333333,
+     "hit_ci": {
+      "mean": 0.5333333333333333,
+      "lo": 0.26666666666666666,
+      "hi": 0.8
+     },
+     "rr": 0.3022222222222222,
+     "rr_ci": {
+      "mean": 0.3022222222222222,
+      "lo": 0.12444444444444443,
+      "hi": 0.5100277777777774
+     },
+     "ndcg": 0.35325709774006486,
+     "ndcg_ci": {
+      "mean": 0.35325709774006486,
+      "lo": 0.16666666666666666,
+      "hi": 0.557878660535172
+     },
+     "recall": 0.5,
+     "recall_ci": {
+      "mean": 0.5,
+      "lo": 0.26666666666666666,
+      "hi": 0.7333333333333333
+     }
+    }
+   },
+   "per_query": [
+    {
+     "q": "Does repetitive transcranial magnetic stimulation improve cognition in Alzheimer's patients?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What non-invasive brain stimulation therapies have been tested for Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What adverse events were seen in patients receiving lecanemab?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Is ARIA during anti-amyloid therapy linked to APOE genotype?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Can brain organoids be used as a source of amyloid-beta oligomers?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How were amyloid-beta oligomers separated from organoid conditioned media?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do excitatory neurons in the prefrontal cortex degenerate across stages of Alzheimer's according to single-nucleus RNA sequencing?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which kinases and phosphatases become dysregulated as neurons degenerate in Alzheimer's?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Do blood biomarkers for Alzheimer's perform consistently across ethnoracial groups?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Does country income level affect blood biomarker results in Alzheimer's studies?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How accurate are machine learning and deep learning models at diagnosing Alzheimer's or MCI?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "What AUC do AI models achieve for early detection of Alzheimer's disease?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Can a healthy lifestyle offset high genetic risk for dementia?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How does a polygenic risk score combine with modifiable risk factors to predict dementia?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Which modifiable risk factors are linked to neuropsychiatric symptoms in Alzheimer's?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is APOE e4 carrier status associated with agitation, depression or other neuropsychiatric symptoms?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How does protein expression differ between typical and atypical Alzheimer's subtypes in postmortem brain?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What did NULISA targeted proteomics reveal in postmortem Alzheimer's brain tissue?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Does type 2 diabetes increase the risk of Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.6131471927654584,
+     "recall": 0.5
+    },
+    {
+     "q": "What is the incidence of Alzheimer's among people with type 2 diabetes?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do chimpanzees show Alzheimer's-related biomarker changes with age?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Are serum amyloid biomarkers associated with cortical atrophy in non-human primates?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do CSF and plasma biomarkers change over time in the placebo arm of an Alzheimer's trial?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What sample sizes are needed to detect treatment effects on fluid biomarkers in Alzheimer's trials?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is plasma eMTBR-tau more accurate than p-tau217 for classifying Braak stage?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which blood test reflects neurofibrillary tangle burden rather than amyloid plaque load?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What blood biomarkers are used to detect Alzheimer's disease?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.13012668333070054,
+     "recall": 0.25
+    },
+    {
+     "q": "What treatments for Alzheimer's disease have been studied?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.46927872602275644,
+     "recall": 0.3333333333333333
+    },
+    {
+     "q": "What modifiable risk factors are associated with Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.8710785440003369,
+     "recall": 1.0
+    },
+    {
+     "q": "Can magnetic pulses applied to the scalp help memory in people with dementia?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Is brain swelling or bleeding a side effect of the new antibody drugs that clear plaques?",
+     "level": "hard",
+     "rank": 4,
+     "hit": 1.0,
+     "rr": 0.25,
+     "ndcg": 0.43067655807339306,
+     "recall": 1.0
+    },
+    {
+     "q": "Do patients who live far from a hospital have more complications from infusion treatment?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Can lab-grown mini brains made from stem cells reproduce the toxic protein clumps seen in patients?",
+     "level": "hard",
+     "rank": 4,
+     "hit": 1.0,
+     "rr": 0.25,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "Why do some nerve cells in the same brain look healthy while others are already dying?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are blood tests for dementia equally reliable in Black, Asian and Hispanic patients?",
+     "level": "hard",
+     "rank": 5,
+     "hit": 1.0,
+     "rr": 0.2,
+     "ndcg": 0.43067655807339306,
+     "recall": 1.0
+    },
+    {
+     "q": "Can computer algorithms spot dementia early from brain scans or clinical data?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "If dementia runs in my family, can exercise and not smoking still lower my chances?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What makes people with Alzheimer's more likely to develop depression, anxiety or aggression?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Why do some people get Alzheimer's before 65 with language or visual problems instead of memory loss?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are people with high blood sugar more likely to get Alzheimer's?",
+     "level": "hard",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.3065735963827292,
+     "recall": 0.5
+    },
+    {
+     "q": "Do our closest ape relatives develop brain changes like human dementia as they get older?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How much do dementia markers drift naturally in untreated patients, and how many participants does a drug study need?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Can a blood sample taken years before death predict what the brain looks like at autopsy?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Which brain regions show different protein patterns depending on where tangles accumulate?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    }
+   ]
+  },
+  {
+   "name": "minilm-hybrid-ce",
+   "label": "MiniLM + BM25 + cross-encoder, old prefix",
+   "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+   "hybrid": true,
+   "query_prefix": "Alzheimer's disease research: ",
+   "min_score": 0.0,
+   "cross_encoder": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+   "by_level": {
+    "all": {
+     "total": 44,
+     "hits": 35,
+     "hit": 0.7954545454545454,
+     "hit_ci": {
+      "mean": 0.7954545454545454,
+      "lo": 0.6818181818181818,
+      "hi": 0.9090909090909091
+     },
+     "rr": 0.5791666666666666,
+     "rr_ci": {
+      "mean": 0.5791666666666666,
+      "lo": 0.4575662878787879,
+      "hi": 0.6996212121212121
+     },
+     "ndcg": 0.6350250145226981,
+     "ndcg_ci": {
+      "mean": 0.6350250145226981,
+      "lo": 0.5244641826311012,
+      "hi": 0.7427278214011617
+     },
+     "recall": 0.8087121212121212,
+     "recall_ci": {
+      "mean": 0.8087121212121212,
+      "lo": 0.6950757575757576,
+      "hi": 0.9090909090909091
+     }
+    },
+    "easy": {
+     "total": 29,
+     "hits": 28,
+     "hit": 0.9655172413793104,
+     "hit_ci": {
+      "mean": 0.9655172413793104,
+      "lo": 0.896551724137931,
+      "hi": 1.0
+     },
+     "rr": 0.7522988505747127,
+     "rr_ci": {
+      "mean": 0.7522988505747127,
+      "lo": 0.6275862068965516,
+      "hi": 0.8701149425287356
+     },
+     "ndcg": 0.786858784229564,
+     "ndcg_ci": {
+      "mean": 0.786858784229564,
+      "lo": 0.6827876570907861,
+      "hi": 0.8850283971134114
+     },
+     "recall": 0.9339080459770115,
+     "recall_ci": {
+      "mean": 0.9339080459770115,
+      "lo": 0.853448275862069,
+      "hi": 1.0
+     }
+    },
+    "hard": {
+     "total": 15,
+     "hits": 7,
+     "hit": 0.4666666666666667,
+     "hit_ci": {
+      "mean": 0.4666666666666667,
+      "lo": 0.2,
+      "hi": 0.7333333333333333
+     },
+     "rr": 0.24444444444444444,
+     "rr_ci": {
+      "mean": 0.24444444444444444,
+      "lo": 0.08888888888888888,
+      "hi": 0.42777777777777776
+     },
+     "ndcg": 0.34147972642275726,
+     "ndcg_ci": {
+      "mean": 0.34147972642275726,
+      "lo": 0.17539531690476384,
+      "hi": 0.5223073513704936
+     },
+     "recall": 0.5666666666666667,
+     "recall_ci": {
+      "mean": 0.5666666666666667,
+      "lo": 0.3333333333333333,
+      "hi": 0.8
+     }
+    }
+   },
+   "per_query": [
+    {
+     "q": "Does repetitive transcranial magnetic stimulation improve cognition in Alzheimer's patients?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What non-invasive brain stimulation therapies have been tested for Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What adverse events were seen in patients receiving lecanemab?",
+     "level": "easy",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "Is ARIA during anti-amyloid therapy linked to APOE genotype?",
+     "level": "easy",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "Can brain organoids be used as a source of amyloid-beta oligomers?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How were amyloid-beta oligomers separated from organoid conditioned media?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do excitatory neurons in the prefrontal cortex degenerate across stages of Alzheimer's according to single-nucleus RNA sequencing?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which kinases and phosphatases become dysregulated as neurons degenerate in Alzheimer's?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Do blood biomarkers for Alzheimer's perform consistently across ethnoracial groups?",
+     "level": "easy",
+     "rank": 5,
+     "hit": 1.0,
+     "rr": 0.2,
+     "ndcg": 0.38685280723454163,
+     "recall": 1.0
+    },
+    {
+     "q": "Does country income level affect blood biomarker results in Alzheimer's studies?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How accurate are machine learning and deep learning models at diagnosing Alzheimer's or MCI?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "What AUC do AI models achieve for early detection of Alzheimer's disease?",
+     "level": "easy",
+     "rank": 5,
+     "hit": 1.0,
+     "rr": 0.2,
+     "ndcg": 0.38685280723454163,
+     "recall": 1.0
+    },
+    {
+     "q": "Can a healthy lifestyle offset high genetic risk for dementia?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How does a polygenic risk score combine with modifiable risk factors to predict dementia?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which modifiable risk factors are linked to neuropsychiatric symptoms in Alzheimer's?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is APOE e4 carrier status associated with agitation, depression or other neuropsychiatric symptoms?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How does protein expression differ between typical and atypical Alzheimer's subtypes in postmortem brain?",
+     "level": "easy",
+     "rank": 4,
+     "hit": 1.0,
+     "rr": 0.25,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "What did NULISA targeted proteomics reveal in postmortem Alzheimer's brain tissue?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Does type 2 diabetes increase the risk of Alzheimer's disease?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.38685280723454163,
+     "recall": 0.5
+    },
+    {
+     "q": "What is the incidence of Alzheimer's among people with type 2 diabetes?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do chimpanzees show Alzheimer's-related biomarker changes with age?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Are serum amyloid biomarkers associated with cortical atrophy in non-human primates?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do CSF and plasma biomarkers change over time in the placebo arm of an Alzheimer's trial?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What sample sizes are needed to detect treatment effects on fluid biomarkers in Alzheimer's trials?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is plasma eMTBR-tau more accurate than p-tau217 for classifying Braak stage?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which blood test reflects neurofibrillary tangle burden rather than amyloid plaque load?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "What blood biomarkers are used to detect Alzheimer's disease?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.11751610475642714,
+     "recall": 0.25
+    },
+    {
+     "q": "What treatments for Alzheimer's disease have been studied?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.2960819109658652,
+     "recall": 0.3333333333333333
+    },
+    {
+     "q": "What modifiable risk factors are associated with Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.8519590445170673,
+     "recall": 1.0
+    },
+    {
+     "q": "Can magnetic pulses applied to the scalp help memory in people with dementia?",
+     "level": "hard",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "Is brain swelling or bleeding a side effect of the new antibody drugs that clear plaques?",
+     "level": "hard",
+     "rank": 4,
+     "hit": 1.0,
+     "rr": 0.25,
+     "ndcg": 0.43067655807339306,
+     "recall": 1.0
+    },
+    {
+     "q": "Do patients who live far from a hospital have more complications from infusion treatment?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Can lab-grown mini brains made from stem cells reproduce the toxic protein clumps seen in patients?",
+     "level": "hard",
+     "rank": 4,
+     "hit": 1.0,
+     "rr": 0.25,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "Why do some nerve cells in the same brain look healthy while others are already dying?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are blood tests for dementia equally reliable in Black, Asian and Hispanic patients?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.3562071871080222,
+     "recall": 1.0
+    },
+    {
+     "q": "Can computer algorithms spot dementia early from brain scans or clinical data?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "If dementia runs in my family, can exercise and not smoking still lower my chances?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What makes people with Alzheimer's more likely to develop depression, anxiety or aggression?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Why do some people get Alzheimer's before 65 with language or visual problems instead of memory loss?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are people with high blood sugar more likely to get Alzheimer's?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.20438239758848611,
+     "recall": 0.5
+    },
+    {
+     "q": "Do our closest ape relatives develop brain changes like human dementia as they get older?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How much do dementia markers drift naturally in untreated patients, and how many participants does a drug study need?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Can a blood sample taken years before death predict what the brain looks like at autopsy?",
+     "level": "hard",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "Which brain regions show different protein patterns depending on where tangles accumulate?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    }
+   ]
+  },
+  {
+   "name": "minilm-dense-noprefix",
+   "label": "MiniLM, dense, no prefix",
+   "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+   "hybrid": false,
+   "query_prefix": "",
+   "min_score": 0.0,
+   "cross_encoder": null,
+   "by_level": {
+    "all": {
+     "total": 44,
+     "hits": 31,
+     "hit": 0.7045454545454546,
+     "hit_ci": {
+      "mean": 0.7045454545454546,
+      "lo": 0.5681818181818182,
+      "hi": 0.8409090909090909
+     },
+     "rr": 0.5928030303030303,
+     "rr_ci": {
+      "mean": 0.5928030303030303,
+      "lo": 0.4621212121212121,
+      "hi": 0.7178030303030303
+     },
+     "ndcg": 0.6092342690700524,
+     "ndcg_ci": {
+      "mean": 0.6092342690700524,
+      "lo": 0.48105525722440073,
+      "hi": 0.7302625985152726
+     },
+     "recall": 0.6818181818181818,
+     "recall_ci": {
+      "mean": 0.6818181818181818,
+      "lo": 0.5454545454545454,
+      "hi": 0.8068181818181818
+     }
+    },
+    "easy": {
+     "total": 29,
+     "hits": 23,
+     "hit": 0.7931034482758621,
+     "hit_ci": {
+      "mean": 0.7931034482758621,
+      "lo": 0.6206896551724138,
+      "hi": 0.9310344827586207
+     },
+     "rr": 0.6666666666666666,
+     "rr_ci": {
+      "mean": 0.6666666666666666,
+      "lo": 0.5172413793103449,
+      "hi": 0.8103448275862069
+     },
+     "ndcg": 0.694191528781793,
+     "ndcg_ci": {
+      "mean": 0.694191528781793,
+      "lo": 0.5456357736127452,
+      "hi": 0.8279956174813676
+     },
+     "recall": 0.7758620689655172,
+     "recall_ci": {
+      "mean": 0.7758620689655172,
+      "lo": 0.6206896551724138,
+      "hi": 0.9137931034482759
+     }
+    },
+    "hard": {
+     "total": 15,
+     "hits": 8,
+     "hit": 0.5333333333333333,
+     "hit_ci": {
+      "mean": 0.5333333333333333,
+      "lo": 0.26666666666666666,
+      "hi": 0.8
+     },
+     "rr": 0.45,
+     "rr_ci": {
+      "mean": 0.45,
+      "lo": 0.21666666666666667,
+      "hi": 0.6833333333333333
+     },
+     "ndcg": 0.44498356696068725,
+     "ndcg_ci": {
+      "mean": 0.44498356696068725,
+      "lo": 0.22037888386545113,
+      "hi": 0.6769972305342711
+     },
+     "recall": 0.5,
+     "recall_ci": {
+      "mean": 0.5,
+      "lo": 0.26666666666666666,
+      "hi": 0.7333333333333333
+     }
+    }
+   },
+   "per_query": [
+    {
+     "q": "Does repetitive transcranial magnetic stimulation improve cognition in Alzheimer's patients?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What non-invasive brain stimulation therapies have been tested for Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What adverse events were seen in patients receiving lecanemab?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Is ARIA during anti-amyloid therapy linked to APOE genotype?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Can brain organoids be used as a source of amyloid-beta oligomers?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How were amyloid-beta oligomers separated from organoid conditioned media?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do excitatory neurons in the prefrontal cortex degenerate across stages of Alzheimer's according to single-nucleus RNA sequencing?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which kinases and phosphatases become dysregulated as neurons degenerate in Alzheimer's?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do blood biomarkers for Alzheimer's perform consistently across ethnoracial groups?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Does country income level affect blood biomarker results in Alzheimer's studies?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How accurate are machine learning and deep learning models at diagnosing Alzheimer's or MCI?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What AUC do AI models achieve for early detection of Alzheimer's disease?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Can a healthy lifestyle offset high genetic risk for dementia?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How does a polygenic risk score combine with modifiable risk factors to predict dementia?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Which modifiable risk factors are linked to neuropsychiatric symptoms in Alzheimer's?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Is APOE e4 carrier status associated with agitation, depression or other neuropsychiatric symptoms?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "How does protein expression differ between typical and atypical Alzheimer's subtypes in postmortem brain?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "What did NULISA targeted proteomics reveal in postmortem Alzheimer's brain tissue?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Does type 2 diabetes increase the risk of Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.6131471927654584,
+     "recall": 0.5
+    },
+    {
+     "q": "What is the incidence of Alzheimer's among people with type 2 diabetes?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do chimpanzees show Alzheimer's-related biomarker changes with age?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Are serum amyloid biomarkers associated with cortical atrophy in non-human primates?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do CSF and plasma biomarkers change over time in the placebo arm of an Alzheimer's trial?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What sample sizes are needed to detect treatment effects on fluid biomarkers in Alzheimer's trials?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is plasma eMTBR-tau more accurate than p-tau217 for classifying Braak stage?",
+     "level": "easy",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Which blood test reflects neurofibrillary tangle burden rather than amyloid plaque load?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What blood biomarkers are used to detect Alzheimer's disease?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What treatments for Alzheimer's disease have been studied?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What modifiable risk factors are associated with Alzheimer's disease?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.7328286204777911,
+     "recall": 1.0
+    },
+    {
+     "q": "Can magnetic pulses applied to the scalp help memory in people with dementia?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is brain swelling or bleeding a side effect of the new antibody drugs that clear plaques?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do patients who live far from a hospital have more complications from infusion treatment?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Can lab-grown mini brains made from stem cells reproduce the toxic protein clumps seen in patients?",
+     "level": "hard",
+     "rank": 4,
+     "hit": 1.0,
+     "rr": 0.25,
+     "ndcg": 0.43067655807339306,
+     "recall": 1.0
+    },
+    {
+     "q": "Why do some nerve cells in the same brain look healthy while others are already dying?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are blood tests for dementia equally reliable in Black, Asian and Hispanic patients?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Can computer algorithms spot dementia early from brain scans or clinical data?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "If dementia runs in my family, can exercise and not smoking still lower my chances?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What makes people with Alzheimer's more likely to develop depression, anxiety or aggression?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Why do some people get Alzheimer's before 65 with language or visual problems instead of memory loss?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are people with high blood sugar more likely to get Alzheimer's?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.6131471927654584,
+     "recall": 0.5
+    },
+    {
+     "q": "Do our closest ape relatives develop brain changes like human dementia as they get older?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How much do dementia markers drift naturally in untreated patients, and how many participants does a drug study need?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Can a blood sample taken years before death predict what the brain looks like at autopsy?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Which brain regions show different protein patterns depending on where tangles accumulate?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    }
+   ]
+  },
+  {
+   "name": "bge-dense-prefix",
+   "label": "bge-small, dense, old prefix",
+   "embed_model": "BAAI/bge-small-en-v1.5",
+   "hybrid": false,
+   "query_prefix": "Alzheimer's disease research: ",
+   "min_score": 0.55,
+   "cross_encoder": null,
+   "by_level": {
+    "all": {
+     "total": 44,
+     "hits": 36,
+     "hit": 0.8181818181818182,
+     "hit_ci": {
+      "mean": 0.8181818181818182,
+      "lo": 0.7045454545454546,
+      "hi": 0.9318181818181818
+     },
+     "rr": 0.6946969696969697,
+     "rr_ci": {
+      "mean": 0.6946969696969697,
+      "lo": 0.5712121212121212,
+      "hi": 0.8113636363636364
+     },
+     "ndcg": 0.713093497718062,
+     "ndcg_ci": {
+      "mean": 0.713093497718062,
+      "lo": 0.6006490995780873,
+      "hi": 0.8163582940153549
+     },
+     "recall": 0.8162878787878788,
+     "recall_ci": {
+      "mean": 0.8162878787878788,
+      "lo": 0.7044981060606061,
+      "hi": 0.9147727272727273
+     }
+    },
+    "easy": {
+     "total": 29,
+     "hits": 27,
+     "hit": 0.9310344827586207,
+     "hit_ci": {
+      "mean": 0.9310344827586207,
+      "lo": 0.8275862068965517,
+      "hi": 1.0
+     },
+     "rr": 0.8459770114942529,
+     "rr_ci": {
+      "mean": 0.8459770114942529,
+      "lo": 0.725287356321839,
+      "hi": 0.9482758620689655
+     },
+     "ndcg": 0.8476997827908096,
+     "ndcg_ci": {
+      "mean": 0.8476997827908096,
+      "lo": 0.7412633686347199,
+      "hi": 0.9400641209359626
+     },
+     "recall": 0.9109195402298851,
+     "recall_ci": {
+      "mean": 0.9109195402298851,
+      "lo": 0.8103448275862069,
+      "hi": 0.9885057471264367
+     }
+    },
+    "hard": {
+     "total": 15,
+     "hits": 9,
+     "hit": 0.6,
+     "hit_ci": {
+      "mean": 0.6,
+      "lo": 0.3333333333333333,
+      "hi": 0.8666666666666667
+     },
+     "rr": 0.4022222222222222,
+     "rr_ci": {
+      "mean": 0.4022222222222222,
+      "lo": 0.2,
+      "hi": 0.6133333333333333
+     },
+     "ndcg": 0.45285467991074974,
+     "ndcg_ci": {
+      "mean": 0.45285467991074974,
+      "lo": 0.2658752312582649,
+      "hi": 0.638990783947177
+     },
+     "recall": 0.6333333333333333,
+     "recall_ci": {
+      "mean": 0.6333333333333333,
+      "lo": 0.4,
+      "hi": 0.8666666666666667
+     }
+    }
+   },
+   "per_query": [
+    {
+     "q": "Does repetitive transcranial magnetic stimulation improve cognition in Alzheimer's patients?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What non-invasive brain stimulation therapies have been tested for Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What adverse events were seen in patients receiving lecanemab?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is ARIA during anti-amyloid therapy linked to APOE genotype?",
+     "level": "easy",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "Can brain organoids be used as a source of amyloid-beta oligomers?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How were amyloid-beta oligomers separated from organoid conditioned media?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do excitatory neurons in the prefrontal cortex degenerate across stages of Alzheimer's according to single-nucleus RNA sequencing?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which kinases and phosphatases become dysregulated as neurons degenerate in Alzheimer's?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do blood biomarkers for Alzheimer's perform consistently across ethnoracial groups?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Does country income level affect blood biomarker results in Alzheimer's studies?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How accurate are machine learning and deep learning models at diagnosing Alzheimer's or MCI?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What AUC do AI models achieve for early detection of Alzheimer's disease?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Can a healthy lifestyle offset high genetic risk for dementia?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How does a polygenic risk score combine with modifiable risk factors to predict dementia?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which modifiable risk factors are linked to neuropsychiatric symptoms in Alzheimer's?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is APOE e4 carrier status associated with agitation, depression or other neuropsychiatric symptoms?",
+     "level": "easy",
+     "rank": 5,
+     "hit": 1.0,
+     "rr": 0.2,
+     "ndcg": 0.38685280723454163,
+     "recall": 1.0
+    },
+    {
+     "q": "How does protein expression differ between typical and atypical Alzheimer's subtypes in postmortem brain?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "What did NULISA targeted proteomics reveal in postmortem Alzheimer's brain tissue?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Does type 2 diabetes increase the risk of Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.6131471927654584,
+     "recall": 0.5
+    },
+    {
+     "q": "What is the incidence of Alzheimer's among people with type 2 diabetes?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do chimpanzees show Alzheimer's-related biomarker changes with age?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Are serum amyloid biomarkers associated with cortical atrophy in non-human primates?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do CSF and plasma biomarkers change over time in the placebo arm of an Alzheimer's trial?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What sample sizes are needed to detect treatment effects on fluid biomarkers in Alzheimer's trials?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is plasma eMTBR-tau more accurate than p-tau217 for classifying Braak stage?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which blood test reflects neurofibrillary tangle burden rather than amyloid plaque load?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What blood biomarkers are used to detect Alzheimer's disease?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.11751610475642714,
+     "recall": 0.25
+    },
+    {
+     "q": "What treatments for Alzheimer's disease have been studied?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What modifiable risk factors are associated with Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.7039180890341347,
+     "recall": 0.6666666666666666
+    },
+    {
+     "q": "Can magnetic pulses applied to the scalp help memory in people with dementia?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Is brain swelling or bleeding a side effect of the new antibody drugs that clear plaques?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Do patients who live far from a hospital have more complications from infusion treatment?",
+     "level": "hard",
+     "rank": 5,
+     "hit": 1.0,
+     "rr": 0.2,
+     "ndcg": 0.43067655807339306,
+     "recall": 1.0
+    },
+    {
+     "q": "Can lab-grown mini brains made from stem cells reproduce the toxic protein clumps seen in patients?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.3562071871080222,
+     "recall": 1.0
+    },
+    {
+     "q": "Why do some nerve cells in the same brain look healthy while others are already dying?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are blood tests for dementia equally reliable in Black, Asian and Hispanic patients?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Can computer algorithms spot dementia early from brain scans or clinical data?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "If dementia runs in my family, can exercise and not smoking still lower my chances?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What makes people with Alzheimer's more likely to develop depression, anxiety or aggression?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Why do some people get Alzheimer's before 65 with language or visual problems instead of memory loss?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are people with high blood sugar more likely to get Alzheimer's?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.6131471927654584,
+     "recall": 0.5
+    },
+    {
+     "q": "Do our closest ape relatives develop brain changes like human dementia as they get older?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How much do dementia markers drift naturally in untreated patients, and how many participants does a drug study need?",
+     "level": "hard",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "Can a blood sample taken years before death predict what the brain looks like at autopsy?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Which brain regions show different protein patterns depending on where tangles accumulate?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    }
+   ]
+  },
+  {
+   "name": "bge-hybrid-prefix",
+   "label": "bge-small + BM25, old prefix",
+   "embed_model": "BAAI/bge-small-en-v1.5",
+   "hybrid": true,
+   "query_prefix": "Alzheimer's disease research: ",
+   "min_score": 0.55,
+   "cross_encoder": null,
+   "by_level": {
+    "all": {
+     "total": 44,
+     "hits": 37,
+     "hit": 0.8409090909090909,
+     "hit_ci": {
+      "mean": 0.8409090909090909,
+      "lo": 0.7272727272727273,
+      "hi": 0.9318181818181818
+     },
+     "rr": 0.6738636363636363,
+     "rr_ci": {
+      "mean": 0.6738636363636363,
+      "lo": 0.5533996212121212,
+      "hi": 0.787878787878788
+     },
+     "ndcg": 0.7162840646720741,
+     "ndcg_ci": {
+      "mean": 0.7162840646720741,
+      "lo": 0.6085089913250593,
+      "hi": 0.8163861119570767
+     },
+     "recall": 0.8465909090909091,
+     "recall_ci": {
+      "mean": 0.8465909090909091,
+      "lo": 0.7386363636363636,
+      "hi": 0.9375
+     }
+    },
+    "easy": {
+     "total": 29,
+     "hits": 27,
+     "hit": 0.9310344827586207,
+     "hit_ci": {
+      "mean": 0.9310344827586207,
+      "lo": 0.8275862068965517,
+      "hi": 1.0
+     },
+     "rr": 0.8304597701149425,
+     "rr_ci": {
+      "mean": 0.8304597701149425,
+      "lo": 0.7097701149425287,
+      "hi": 0.9367816091954022
+     },
+     "ndcg": 0.8477928992752095,
+     "ndcg_ci": {
+      "mean": 0.8477928992752095,
+      "lo": 0.7449558966802408,
+      "hi": 0.9364022195239607
+     },
+     "recall": 0.9224137931034483,
+     "recall_ci": {
+      "mean": 0.9224137931034483,
+      "lo": 0.8275862068965517,
+      "hi": 1.0
+     }
+    },
+    "hard": {
+     "total": 15,
+     "hits": 10,
+     "hit": 0.6666666666666666,
+     "hit_ci": {
+      "mean": 0.6666666666666666,
+      "lo": 0.4,
+      "hi": 0.8666666666666667
+     },
+     "rr": 0.3711111111111111,
+     "rr_ci": {
+      "mean": 0.3711111111111111,
+      "lo": 0.19555555555555557,
+      "hi": 0.56
+     },
+     "ndcg": 0.4620336511060122,
+     "ndcg_ci": {
+      "mean": 0.4620336511060122,
+      "lo": 0.2866383342012483,
+      "hi": 0.6375611605152881
+     },
+     "recall": 0.7,
+     "recall_ci": {
+      "mean": 0.7,
+      "lo": 0.4666666666666667,
+      "hi": 0.9
+     }
+    }
+   },
+   "per_query": [
+    {
+     "q": "Does repetitive transcranial magnetic stimulation improve cognition in Alzheimer's patients?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What non-invasive brain stimulation therapies have been tested for Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What adverse events were seen in patients receiving lecanemab?",
+     "level": "easy",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Is ARIA during anti-amyloid therapy linked to APOE genotype?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.38685280723454163,
+     "recall": 1.0
+    },
+    {
+     "q": "Can brain organoids be used as a source of amyloid-beta oligomers?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How were amyloid-beta oligomers separated from organoid conditioned media?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do excitatory neurons in the prefrontal cortex degenerate across stages of Alzheimer's according to single-nucleus RNA sequencing?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which kinases and phosphatases become dysregulated as neurons degenerate in Alzheimer's?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do blood biomarkers for Alzheimer's perform consistently across ethnoracial groups?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Does country income level affect blood biomarker results in Alzheimer's studies?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How accurate are machine learning and deep learning models at diagnosing Alzheimer's or MCI?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What AUC do AI models achieve for early detection of Alzheimer's disease?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Can a healthy lifestyle offset high genetic risk for dementia?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How does a polygenic risk score combine with modifiable risk factors to predict dementia?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which modifiable risk factors are linked to neuropsychiatric symptoms in Alzheimer's?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is APOE e4 carrier status associated with agitation, depression or other neuropsychiatric symptoms?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "How does protein expression differ between typical and atypical Alzheimer's subtypes in postmortem brain?",
+     "level": "easy",
+     "rank": 4,
+     "hit": 1.0,
+     "rr": 0.25,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "What did NULISA targeted proteomics reveal in postmortem Alzheimer's brain tissue?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Does type 2 diabetes increase the risk of Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.6131471927654584,
+     "recall": 0.5
+    },
+    {
+     "q": "What is the incidence of Alzheimer's among people with type 2 diabetes?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do chimpanzees show Alzheimer's-related biomarker changes with age?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Are serum amyloid biomarkers associated with cortical atrophy in non-human primates?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do CSF and plasma biomarkers change over time in the placebo arm of an Alzheimer's trial?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What sample sizes are needed to detect treatment effects on fluid biomarkers in Alzheimer's trials?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is plasma eMTBR-tau more accurate than p-tau217 for classifying Braak stage?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which blood test reflects neurofibrillary tangle burden rather than amyloid plaque load?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What blood biomarkers are used to detect Alzheimer's disease?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.24630238874073,
+     "recall": 0.25
+    },
+    {
+     "q": "What treatments for Alzheimer's disease have been studied?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What modifiable risk factors are associated with Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.9469024295259745,
+     "recall": 1.0
+    },
+    {
+     "q": "Can magnetic pulses applied to the scalp help memory in people with dementia?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is brain swelling or bleeding a side effect of the new antibody drugs that clear plaques?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Do patients who live far from a hospital have more complications from infusion treatment?",
+     "level": "hard",
+     "rank": 5,
+     "hit": 1.0,
+     "rr": 0.2,
+     "ndcg": 0.38685280723454163,
+     "recall": 1.0
+    },
+    {
+     "q": "Can lab-grown mini brains made from stem cells reproduce the toxic protein clumps seen in patients?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.3333333333333333,
+     "recall": 1.0
+    },
+    {
+     "q": "Why do some nerve cells in the same brain look healthy while others are already dying?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are blood tests for dementia equally reliable in Black, Asian and Hispanic patients?",
+     "level": "hard",
+     "rank": 5,
+     "hit": 1.0,
+     "rr": 0.2,
+     "ndcg": 0.43067655807339306,
+     "recall": 1.0
+    },
+    {
+     "q": "Can computer algorithms spot dementia early from brain scans or clinical data?",
+     "level": "hard",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "If dementia runs in my family, can exercise and not smoking still lower my chances?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What makes people with Alzheimer's more likely to develop depression, anxiety or aggression?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Why do some people get Alzheimer's before 65 with language or visual problems instead of memory loss?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are people with high blood sugar more likely to get Alzheimer's?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.38685280723454163,
+     "recall": 0.5
+    },
+    {
+     "q": "Do our closest ape relatives develop brain changes like human dementia as they get older?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How much do dementia markers drift naturally in untreated patients, and how many participants does a drug study need?",
+     "level": "hard",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "Can a blood sample taken years before death predict what the brain looks like at autopsy?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which brain regions show different protein patterns depending on where tangles accumulate?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    }
+   ]
+  },
+  {
+   "name": "bge-dense",
+   "label": "bge-small, dense, no prefix",
+   "embed_model": "BAAI/bge-small-en-v1.5",
+   "hybrid": false,
+   "query_prefix": "",
+   "min_score": 0.55,
+   "cross_encoder": null,
+   "by_level": {
+    "all": {
+     "total": 44,
+     "hits": 36,
+     "hit": 0.8181818181818182,
+     "hit_ci": {
+      "mean": 0.8181818181818182,
+      "lo": 0.7045454545454546,
+      "hi": 0.9318181818181818
+     },
+     "rr": 0.7140151515151515,
+     "rr_ci": {
+      "mean": 0.7140151515151515,
+      "lo": 0.5927556818181818,
+      "hi": 0.827698863636363
+     },
+     "ndcg": 0.7278532227750145,
+     "ndcg_ci": {
+      "mean": 0.7278532227750145,
+      "lo": 0.6163105749100622,
+      "hi": 0.8306544247732155
+     },
+     "recall": 0.8162878787878788,
+     "recall_ci": {
+      "mean": 0.8162878787878788,
+      "lo": 0.7044981060606061,
+      "hi": 0.9147727272727273
+     }
+    },
+    "easy": {
+     "total": 29,
+     "hits": 26,
+     "hit": 0.896551724137931,
+     "hit_ci": {
+      "mean": 0.896551724137931,
+      "lo": 0.7931034482758621,
+      "hi": 1.0
+     },
+     "rr": 0.8448275862068966,
+     "rr_ci": {
+      "mean": 0.8448275862068966,
+      "lo": 0.7241379310344828,
+      "hi": 0.9482758620689655
+     },
+     "ndcg": 0.852408915314444,
+     "ndcg_ci": {
+      "mean": 0.852408915314444,
+      "lo": 0.7448819400728454,
+      "hi": 0.9407876854474704
+     },
+     "recall": 0.9109195402298851,
+     "recall_ci": {
+      "mean": 0.9109195402298851,
+      "lo": 0.8103448275862069,
+      "hi": 0.9885057471264367
+     }
+    },
+    "hard": {
+     "total": 15,
+     "hits": 10,
+     "hit": 0.6666666666666666,
+     "hit_ci": {
+      "mean": 0.6666666666666666,
+      "lo": 0.4,
+      "hi": 0.8666666666666667
+     },
+     "rr": 0.4611111111111111,
+     "rr_ci": {
+      "mean": 0.4611111111111111,
+      "lo": 0.25555555555555554,
+      "hi": 0.6722222222222222
+     },
+     "ndcg": 0.4870455505321178,
+     "ndcg_ci": {
+      "mean": 0.4870455505321178,
+      "lo": 0.2882310545858511,
+      "hi": 0.6845197307081831
+     },
+     "recall": 0.6333333333333333,
+     "recall_ci": {
+      "mean": 0.6333333333333333,
+      "lo": 0.4,
+      "hi": 0.8666666666666667
+     }
+    }
+   },
+   "per_query": [
+    {
+     "q": "Does repetitive transcranial magnetic stimulation improve cognition in Alzheimer's patients?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What non-invasive brain stimulation therapies have been tested for Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What adverse events were seen in patients receiving lecanemab?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Is ARIA during anti-amyloid therapy linked to APOE genotype?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.38685280723454163,
+     "recall": 1.0
+    },
+    {
+     "q": "Can brain organoids be used as a source of amyloid-beta oligomers?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How were amyloid-beta oligomers separated from organoid conditioned media?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do excitatory neurons in the prefrontal cortex degenerate across stages of Alzheimer's according to single-nucleus RNA sequencing?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which kinases and phosphatases become dysregulated as neurons degenerate in Alzheimer's?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do blood biomarkers for Alzheimer's perform consistently across ethnoracial groups?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Does country income level affect blood biomarker results in Alzheimer's studies?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How accurate are machine learning and deep learning models at diagnosing Alzheimer's or MCI?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What AUC do AI models achieve for early detection of Alzheimer's disease?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Can a healthy lifestyle offset high genetic risk for dementia?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How does a polygenic risk score combine with modifiable risk factors to predict dementia?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which modifiable risk factors are linked to neuropsychiatric symptoms in Alzheimer's?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is APOE e4 carrier status associated with agitation, depression or other neuropsychiatric symptoms?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How does protein expression differ between typical and atypical Alzheimer's subtypes in postmortem brain?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "What did NULISA targeted proteomics reveal in postmortem Alzheimer's brain tissue?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Does type 2 diabetes increase the risk of Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.6131471927654584,
+     "recall": 0.5
+    },
+    {
+     "q": "What is the incidence of Alzheimer's among people with type 2 diabetes?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do chimpanzees show Alzheimer's-related biomarker changes with age?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Are serum amyloid biomarkers associated with cortical atrophy in non-human primates?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do CSF and plasma biomarkers change over time in the placebo arm of an Alzheimer's trial?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What sample sizes are needed to detect treatment effects on fluid biomarkers in Alzheimer's trials?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is plasma eMTBR-tau more accurate than p-tau217 for classifying Braak stage?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which blood test reflects neurofibrillary tangle burden rather than amyloid plaque load?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What blood biomarkers are used to detect Alzheimer's disease?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.123151194370365,
+     "recall": 0.25
+    },
+    {
+     "q": "What treatments for Alzheimer's disease have been studied?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What modifiable risk factors are associated with Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.7039180890341347,
+     "recall": 0.6666666666666666
+    },
+    {
+     "q": "Can magnetic pulses applied to the scalp help memory in people with dementia?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Is brain swelling or bleeding a side effect of the new antibody drugs that clear plaques?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Do patients who live far from a hospital have more complications from infusion treatment?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Can lab-grown mini brains made from stem cells reproduce the toxic protein clumps seen in patients?",
+     "level": "hard",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "Why do some nerve cells in the same brain look healthy while others are already dying?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are blood tests for dementia equally reliable in Black, Asian and Hispanic patients?",
+     "level": "hard",
+     "rank": 4,
+     "hit": 1.0,
+     "rr": 0.25,
+     "ndcg": 0.43067655807339306,
+     "recall": 1.0
+    },
+    {
+     "q": "Can computer algorithms spot dementia early from brain scans or clinical data?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "If dementia runs in my family, can exercise and not smoking still lower my chances?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What makes people with Alzheimer's more likely to develop depression, anxiety or aggression?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Why do some people get Alzheimer's before 65 with language or visual problems instead of memory loss?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are people with high blood sugar more likely to get Alzheimer's?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.6131471927654584,
+     "recall": 0.5
+    },
+    {
+     "q": "Do our closest ape relatives develop brain changes like human dementia as they get older?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How much do dementia markers drift naturally in untreated patients, and how many participants does a drug study need?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Can a blood sample taken years before death predict what the brain looks like at autopsy?",
+     "level": "hard",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "Which brain regions show different protein patterns depending on where tangles accumulate?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    }
+   ]
+  },
+  {
+   "name": "bge-hybrid",
+   "label": "bge-small + BM25, no prefix (adopted)",
+   "embed_model": "BAAI/bge-small-en-v1.5",
+   "hybrid": true,
+   "query_prefix": "",
+   "min_score": 0.55,
+   "cross_encoder": null,
+   "by_level": {
+    "all": {
+     "total": 44,
+     "hits": 37,
+     "hit": 0.8409090909090909,
+     "hit_ci": {
+      "mean": 0.8409090909090909,
+      "lo": 0.7272727272727273,
+      "hi": 0.9318181818181818
+     },
+     "rr": 0.6893939393939393,
+     "rr_ci": {
+      "mean": 0.6893939393939393,
+      "lo": 0.5681818181818182,
+      "hi": 0.8011363636363636
+     },
+     "ndcg": 0.7295774438265166,
+     "ndcg_ci": {
+      "mean": 0.7295774438265166,
+      "lo": 0.6220886057205229,
+      "hi": 0.8282341552086687
+     },
+     "recall": 0.8465909090909091,
+     "recall_ci": {
+      "mean": 0.8465909090909091,
+      "lo": 0.7386363636363636,
+      "hi": 0.9375
+     }
+    },
+    "easy": {
+     "total": 29,
+     "hits": 27,
+     "hit": 0.9310344827586207,
+     "hit_ci": {
+      "mean": 0.9310344827586207,
+      "lo": 0.8275862068965517,
+      "hi": 1.0
+     },
+     "rr": 0.8247126436781609,
+     "rr_ci": {
+      "mean": 0.8247126436781609,
+      "lo": 0.7011494252873562,
+      "hi": 0.9339080459770115
+     },
+     "ndcg": 0.8460304039736689,
+     "ndcg_ci": {
+      "mean": 0.8460304039736689,
+      "lo": 0.7409879509087339,
+      "hi": 0.9363680744074389
+     },
+     "recall": 0.9224137931034483,
+     "recall_ci": {
+      "mean": 0.9224137931034483,
+      "lo": 0.8275862068965517,
+      "hi": 1.0
+     }
+    },
+    "hard": {
+     "total": 15,
+     "hits": 10,
+     "hit": 0.6666666666666666,
+     "hit_ci": {
+      "mean": 0.6666666666666666,
+      "lo": 0.4,
+      "hi": 0.8666666666666667
+     },
+     "rr": 0.4277777777777778,
+     "rr_ci": {
+      "mean": 0.4277777777777778,
+      "lo": 0.23888888888888887,
+      "hi": 0.6277777777777778
+     },
+     "ndcg": 0.5044350542086886,
+     "ndcg_ci": {
+      "mean": 0.5044350542086886,
+      "lo": 0.31653196638853615,
+      "hi": 0.6919950800929235
+     },
+     "recall": 0.7,
+     "recall_ci": {
+      "mean": 0.7,
+      "lo": 0.4666666666666667,
+      "hi": 0.9
+     }
+    }
+   },
+   "per_query": [
+    {
+     "q": "Does repetitive transcranial magnetic stimulation improve cognition in Alzheimer's patients?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What non-invasive brain stimulation therapies have been tested for Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What adverse events were seen in patients receiving lecanemab?",
+     "level": "easy",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Is ARIA during anti-amyloid therapy linked to APOE genotype?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.38685280723454163,
+     "recall": 1.0
+    },
+    {
+     "q": "Can brain organoids be used as a source of amyloid-beta oligomers?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How were amyloid-beta oligomers separated from organoid conditioned media?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do excitatory neurons in the prefrontal cortex degenerate across stages of Alzheimer's according to single-nucleus RNA sequencing?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which kinases and phosphatases become dysregulated as neurons degenerate in Alzheimer's?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do blood biomarkers for Alzheimer's perform consistently across ethnoracial groups?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Does country income level affect blood biomarker results in Alzheimer's studies?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How accurate are machine learning and deep learning models at diagnosing Alzheimer's or MCI?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What AUC do AI models achieve for early detection of Alzheimer's disease?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Can a healthy lifestyle offset high genetic risk for dementia?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How does a polygenic risk score combine with modifiable risk factors to predict dementia?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which modifiable risk factors are linked to neuropsychiatric symptoms in Alzheimer's?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is APOE e4 carrier status associated with agitation, depression or other neuropsychiatric symptoms?",
+     "level": "easy",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "How does protein expression differ between typical and atypical Alzheimer's subtypes in postmortem brain?",
+     "level": "easy",
+     "rank": 4,
+     "hit": 1.0,
+     "rr": 0.25,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "What did NULISA targeted proteomics reveal in postmortem Alzheimer's brain tissue?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Does type 2 diabetes increase the risk of Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.6131471927654584,
+     "recall": 0.5
+    },
+    {
+     "q": "What is the incidence of Alzheimer's among people with type 2 diabetes?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Do chimpanzees show Alzheimer's-related biomarker changes with age?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Are serum amyloid biomarkers associated with cortical atrophy in non-human primates?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How do CSF and plasma biomarkers change over time in the placebo arm of an Alzheimer's trial?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What sample sizes are needed to detect treatment effects on fluid biomarkers in Alzheimer's trials?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is plasma eMTBR-tau more accurate than p-tau217 for classifying Braak stage?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Which blood test reflects neurofibrillary tangle burden rather than amyloid plaque load?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "What blood biomarkers are used to detect Alzheimer's disease?",
+     "level": "easy",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.19519002499605084,
+     "recall": 0.25
+    },
+    {
+     "q": "What treatments for Alzheimer's disease have been studied?",
+     "level": "easy",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What modifiable risk factors are associated with Alzheimer's disease?",
+     "level": "easy",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 0.9469024295259745,
+     "recall": 1.0
+    },
+    {
+     "q": "Can magnetic pulses applied to the scalp help memory in people with dementia?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Is brain swelling or bleeding a side effect of the new antibody drugs that clear plaques?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Do patients who live far from a hospital have more complications from infusion treatment?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Can lab-grown mini brains made from stem cells reproduce the toxic protein clumps seen in patients?",
+     "level": "hard",
+     "rank": 4,
+     "hit": 1.0,
+     "rr": 0.25,
+     "ndcg": 0.43067655807339306,
+     "recall": 1.0
+    },
+    {
+     "q": "Why do some nerve cells in the same brain look healthy while others are already dying?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are blood tests for dementia equally reliable in Black, Asian and Hispanic patients?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.3562071871080222,
+     "recall": 1.0
+    },
+    {
+     "q": "Can computer algorithms spot dementia early from brain scans or clinical data?",
+     "level": "hard",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "If dementia runs in my family, can exercise and not smoking still lower my chances?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "What makes people with Alzheimer's more likely to develop depression, anxiety or aggression?",
+     "level": "hard",
+     "rank": 3,
+     "hit": 1.0,
+     "rr": 0.3333333333333333,
+     "ndcg": 0.5,
+     "recall": 1.0
+    },
+    {
+     "q": "Why do some people get Alzheimer's before 65 with language or visual problems instead of memory loss?",
+     "level": "hard",
+     "rank": null,
+     "hit": 0.0,
+     "rr": 0.0,
+     "ndcg": 0.0,
+     "recall": 0.0
+    },
+    {
+     "q": "Are people with high blood sugar more likely to get Alzheimer's?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.38685280723454163,
+     "recall": 0.5
+    },
+    {
+     "q": "Do our closest ape relatives develop brain changes like human dementia as they get older?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "How much do dementia markers drift naturally in untreated patients, and how many participants does a drug study need?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    },
+    {
+     "q": "Can a blood sample taken years before death predict what the brain looks like at autopsy?",
+     "level": "hard",
+     "rank": 2,
+     "hit": 1.0,
+     "rr": 0.5,
+     "ndcg": 0.6309297535714575,
+     "recall": 1.0
+    },
+    {
+     "q": "Which brain regions show different protein patterns depending on where tangles accumulate?",
+     "level": "hard",
+     "rank": 1,
+     "hit": 1.0,
+     "rr": 1.0,
+     "ndcg": 1.0,
+     "recall": 1.0
+    }
+   ]
+  }
+ ]
+}

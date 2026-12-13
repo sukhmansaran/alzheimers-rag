@@ -36,13 +36,15 @@ measurable on top of bge-small without the prefix. Phase 1's question is whether
 ## Phase 1: corpus + labelled set together
 
 Ingestion (`app/sources/`):
-- [ ] Europe PMC search client (Alzheimer's query), dedupe DOI → PMID → PMCID
-- [ ] Access level per record: `fulltext` (PMC OA subset, CC licence; fetch JATS XML) or `abstract`
-- [ ] JATS XML parser: labelled sections instead of PDF heading detection (PDF path kept for preprints)
-- [ ] Keep MeSH headings + publication types per record (needed for phases 2 and 3)
-- [ ] `corpus/manifest.jsonl` committed; `python -m app.ingest --manifest corpus/v2.jsonl`
-- [ ] Embedding cache keyed by chunk hash so re-ingest is incremental
-- [ ] Freeze `corpus/v2` (~300–500 papers); manifest hash recorded in every eval result
+- [x] Europe PMC search client (Alzheimer's query), dedupe DOI → PMID → PMCID
+- [x] Access level per record: `fulltext` (PMC OA subset, CC licence; fetch JATS XML) or `abstract`
+- [x] JATS XML parser: labelled sections instead of PDF heading detection (PDF path kept for preprints)
+- [x] Keep MeSH headings + publication types per record (needed for phases 2 and 3)
+- [x] Manifest committed (`corpus/live.jsonl`, no text); `python -m app.ingest --manifest corpus/<name>.jsonl`;
+      `python -m app.corpus build|fetch|stats|freeze`
+- [x] Embedding cache keyed by chunk hash so re-ingest is incremental
+- [ ] Freeze `corpus/v2` (~300–500 papers) once the scope is agreed; manifest hash is recorded in index_meta.json
+      and every ablation result (done)
 
 Labelled set:
 - [ ] ~200 questions (≥80 hard), split ~60 dev / ~140 test; schema gains `split`
@@ -57,6 +59,10 @@ Then:
 - [ ] Blog post 1: what changed when the eval got enough power
 
 ## Phase 2: retraction awareness
+
+Already visible: the first 442-paper live manifest contains 2 retracted papers (cited 358 and 363 times)
+that came in through an ordinary citation-sorted search. PubMed's own markers are stored per record.
+
 
 - [ ] `app/retractions.py`: status per DOI from Crossref (Retraction Watch data), cross-checked with
       PubMed "Retracted Publication" type. Statuses: `retracted`, `expression_of_concern`, `corrected`, `ok`

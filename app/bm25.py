@@ -2,7 +2,7 @@
 Okapi BM25 keyword scoring for hybrid retrieval.
 
 Embeddings miss exact technical terms (APOE ε4, p-tau217, lecanemab); BM25 catches them.
-Small corpus (hundreds of chunks), so a plain in-memory implementation is fast enough.
+A plain in-memory implementation: fine for thousands of chunks; revisit (inverted index) past ~50k.
 """
 import math
 import re
