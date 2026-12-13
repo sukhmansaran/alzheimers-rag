@@ -95,7 +95,10 @@ that came in through an ordinary citation-sorted search. PubMed's own markers ar
       ~9x slower, 4/28 answers empty.
 - [x] Reading the answers found a prompt bug: the expression-of-concern instruction leaked into a third of
       phi4-mini's answers. Instruction now conditional; regression test added.
-- [ ] Re-run with the fixed prompt (running); confirm the ranking holds
+- [x] Re-run with the fixed prompt: no model mentions the marker any more; phi4-mini 0.64 → 0.68, still best.
+      qwen3-vl:2b now level with it (p=0.58) and 1.5x faster; the other four significantly worse
+- [ ] LLM relevance judge (`app/llm_judge.py`, qwen3-vl:4b-instruct, not the production model) on 100 pairs:
+      40 with a known answer (hand labels, draft sources, random negatives) to measure agreement, 60 pool pairs
 - [ ] Claim-level answer judging (does each cited claim follow from its source?), the answer-side counterpart of
       pooled retrieval judging; the current checks cannot rank models on correctness
 

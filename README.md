@@ -229,23 +229,28 @@ excluded). Answers are appended to `tests/llm_comparison_answers.jsonl` as they 
 resumes; `--models a b` limits the models, `--all-questions` uses all 44 labelled questions, `--report` only
 rebuilds [tests/llm_comparison.md](tests/llm_comparison.md).
 
-First run (laptop CPU, Q4_K_M builds, 28 questions; [tests/llm_comparison_prompt-v1.md](tests/llm_comparison_prompt-v1.md)):
+Results with the current prompt (laptop CPU, Q4_K_M builds, 28 questions; [tests/llm_comparison.md](tests/llm_comparison.md)):
 
 | model | all checks pass | vs phi4-mini (paired) | median time / answer |
 |---|---|---|---|
-| phi4-mini (default) | 0.64 [0.46, 0.82] | | 39 s |
-| qwen3:4b (reasoning) | 0.46 [0.29, 0.64] | p = 0.17 | 339 s, 4/28 answers empty (reasoning used the 2,048-token budget) |
-| qwen3-vl:2b | 0.39 [0.21, 0.57] | p = 0.04 | 25 s |
-| qwen2.5-coder:3b | 0.29 [0.14, 0.46] | p = 0.004 | 27 s |
-| qwen3-vl:4b | 0.29 [0.14, 0.46] | p = 0.004 | 63 s |
-| llama3.2:3b | 0.25 [0.11, 0.43] | p = 0.001 | 50 s |
+| phi4-mini (default) | 0.68 [0.50, 0.86] | | 36 s |
+| qwen3-vl:2b | 0.61 [0.43, 0.79] | -0.07, p = 0.58 (no detectable difference) | 24 s |
+| qwen3-vl:4b | 0.39 [0.21, 0.57] | -0.29, p = 0.007 | 62 s |
+| qwen3:4b (reasoning) | 0.36 [0.18, 0.54] | -0.32, p = 0.009 | 355 s |
+| qwen2.5-coder:3b | 0.32 [0.14, 0.50] | -0.36, p = 0.008 | 24 s |
+| llama3.2:3b | 0.29 [0.14, 0.46] | -0.39, p = 0.004 | 45 s |
+
+phi4-mini stays the default. qwen3-vl:2b is the one alternative worth considering: no detectable loss on these
+checks and 1.5x faster, but 28 questions cannot rule out a real gap. qwen3:4b reasons before every answer
+(Ollama's `think: false` has no effect on this build), which costs ~6 minutes per answer on CPU for no gain.
 
 Reading the answers mattered as much as the table:
 
 - It found a prompt bug. The instruction about [EXPRESSION OF CONCERN] sources was in every prompt, and
   phi4-mini mentioned expression of concern in 10 of 28 answers with no marked source (qwen2.5-coder in 11). The
-  instruction is now added only when a source carries the mark, and the comparison is being re-run with the
-  fixed prompt; the re-run writes `tests/llm_comparison.md`.
+  instruction is now added only when a source carries the mark; after the fix no model mentions it, and
+  phi4-mini's pass rate rose from 0.64 to 0.68 (first run kept in
+  [tests/llm_comparison_prompt-v1.md](tests/llm_comparison_prompt-v1.md)).
 - The checks are heuristics: they test format and term overlap, not whether a claim follows from its source.
   One phi4-mini answer cited a mouse study as evidence about brain organoids and still passed the citation check.
   Ranking models on correctness needs claim-level judging.
