@@ -198,6 +198,7 @@ def load_labelled_queries(path: str = EVAL_QUERIES_PATH, split: str | None = Non
             "q": item["q"],
             "expected": expected,
             "hand_labels": [papers.get(key, key) for key in item.get("expected", [])],
+            "drafted_from": item.get("drafted_from", []),
             "level": item.get("level", "easy"),
             "slice": item.get("slice", "legacy"),
             "split": item.get("split"),

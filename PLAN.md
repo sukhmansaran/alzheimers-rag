@@ -47,8 +47,10 @@ Ingestion (`app/sources/`):
       The manifest hash is recorded in index_meta.json and every ablation result
 
 Labelled set:
-- [ ] ~200 questions (≥80 hard), split ~60 dev / ~140 test; schema has `id`, `split` and literal doc_ids (done)
-- [ ] LLM may draft questions from sampled papers; every question verified against paper text by hand
+- [x] 148 new questions drafted (V001–V148, 68 hard / 80 easy; 44 dev / 104 test), one per sampled v2 paper,
+      without consulting any retriever; 192 questions and 83 hard in total. The source paper is always pooled.
+- [ ] Every drafted question verified by hand: judge its pool; drop or reword questions whose source paper is
+      graded below 2 or that read badly
 - [x] Pooled judging tool: `python -m app.judge pool | serve | status`; blind page; verdicts in judgments/v2.jsonl,
       merged into labels automatically
 - [ ] Judge the pool for the 44 legacy questions (fixes the 448-paper lower bound)

@@ -25,7 +25,7 @@ def test_build_pool_unions_systems_and_skips_labelled_and_judged():
     docs = {it["doc_id"]: it for it in pool["items"]}
     assert set(docs) == {"pmid:1", "pmid:3"}
     assert pool["stats"] == {"questions": 1, "pairs_retrieved": 4, "already_judged": 1, "hand_labelled": 1,
-                             "to_judge": 2}
+                             "source_added": 0, "to_judge": 2}
     p1 = docs["pmid:1"]
     assert p1["retrieved_by"] == {"sysA": 2, "sysB": 1}
     # distinct excerpts, best rank first ("p1b" was rank 1 for sysB)
@@ -101,3 +101,13 @@ def test_judging_api_is_blind_and_saves(tmp_path):
 def test_judging_api_without_pool(tmp_path):
     client = TestClient(create_app(str(tmp_path / "none.json"), str(tmp_path / "j.jsonl")))
     assert client.get("/api/pool").status_code == 404
+
+
+def test_build_pool_adds_unretrieved_source_paper_of_a_draft():
+    q = [{"id": "V001", "q": "Draft?", "hand_labels": [], "drafted_from": ["pmid:77", "pmid:1"]}]
+    src = {"pmid:77": [_hit("pmid:77", "best"), _hit("pmid:77", "second")]}
+    pool = build_pool(q, SEARCHERS, {}, META, source_chunks=lambda question, d: src[d])
+    docs = {it["doc_id"]: it for it in pool["items"]}
+    assert pool["stats"]["source_added"] == 1                 # pmid:1 was retrieved anyway
+    assert docs["pmid:77"]["retrieved_by"] == {}
+    assert [e["text"] for e in docs["pmid:77"]["excerpts"]] == ["best", "second"]

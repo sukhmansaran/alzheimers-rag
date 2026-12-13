@@ -65,14 +65,20 @@ def _doc_meta(chunks: list[dict], manifest: list[dict]) -> dict[str, dict]:
     return meta
 
 
-def build_pool(queries: list[dict], searchers: dict, judged: dict, meta: dict[str, dict], k: int = DEEP_K) -> dict:
+def build_pool(queries: list[dict], searchers: dict, judged: dict, meta: dict[str, dict], k: int = DEEP_K,
+               source_chunks=None) -> dict:
     """Unjudged (question, paper) pairs from every searcher's top-k chunks.
 
     Hand-labelled papers are skipped (already verified). Each item keeps up to MAX_EXCERPTS distinct chunks,
     best-ranked first, and which variants retrieved it ("retrieved_by", for analysis only; the page hides it).
+
+    A drafted question's source paper ("drafted_from") is always added, even when no system retrieved it,
+    so every draft gets its intended answer judged; source_chunks(question, doc_id) supplies its excerpts.
+    Such items have an empty retrieved_by and look the same as the rest on the judging page.
     """
     items = []
-    stats = {"questions": len(queries), "pairs_retrieved": 0, "already_judged": 0, "hand_labelled": 0}
+    stats = {"questions": len(queries), "pairs_retrieved": 0, "already_judged": 0, "hand_labelled": 0,
+             "source_added": 0}
     for q in queries:
         found: dict[str, dict] = {}
         for name, searcher in searchers.items():
@@ -84,6 +90,13 @@ def build_pool(queries: list[dict], searchers: dict, judged: dict, meta: dict[st
                 if prev is None or rank < prev["rank"]:
                     entry["chunks"][h["text"]] = {"rank": rank, "section": h.get("section")}
         stats["pairs_retrieved"] += len(found)
+        for d in q.get("drafted_from", []):
+            if d not in found and source_chunks is not None:
+                found[d] = {"retrieved_by": {}, "chunks": {
+                    c["text"]: {"rank": k + 1 + i, "section": c.get("section")}
+                    for i, c in enumerate(source_chunks(q["q"], d)[:MAX_EXCERPTS])
+                }}
+                stats["source_added"] += 1
         for d, entry in found.items():
             if d in q.get("hand_labels", []):
                 stats["hand_labelled"] += 1
@@ -105,6 +118,26 @@ def build_pool(queries: list[dict], searchers: dict, judged: dict, meta: dict[st
     return {"stats": stats, "items": items}
 
 
+def _source_chunk_finder(model, index, chunks: list[dict]):
+    """source_chunks(question, doc_id): that paper's chunks, most similar to the question first (bge cosine)."""
+    import numpy as np
+
+    from app.retrieve import _encode_query
+
+    rows: dict[str, list[int]] = {}
+    for i, c in enumerate(chunks):
+        rows.setdefault(doc_id_of(c), []).append(i)
+
+    def find(question: str, doc_id: str) -> list[dict]:
+        ids = rows.get(doc_id, [])
+        if not ids:
+            return []
+        q = _encode_query(question, model)[0]
+        scores = np.array([index.reconstruct(i) @ q for i in ids])
+        return [chunks[ids[j]] for j in np.argsort(scores)[::-1]]
+    return find
+
+
 def cmd_pool(args) -> None:
     from app.ablation import VARIANTS, build_searchers
     from app.corpus import load_manifest
@@ -117,7 +150,8 @@ def cmd_pool(args) -> None:
     manifest = load_manifest(os.path.join(PROJECT_ROOT, manifest_path)) if manifest_path else []
     queries = load_labelled_queries(args.questions, include_unlabelled=True)
     searchers = build_searchers(VARIANTS, chunks, model, index)
-    pool = build_pool(queries, searchers, load_judgments(), _doc_meta(chunks, manifest), k=args.depth)
+    pool = build_pool(queries, searchers, load_judgments(), _doc_meta(chunks, manifest), k=args.depth,
+                      source_chunks=_source_chunk_finder(model, index, chunks))
     pool["corpus_manifest"] = manifest_path
     pool["depth"] = args.depth
     pool["created"] = dt.datetime.now().isoformat(timespec="seconds")
