@@ -26,7 +26,7 @@ import numpy as np
 from app.llm import _STOP_WORDS, ask, trim_context
 from app.retrieve import load_retriever, search
 from app.stats import bootstrap_ci
-from app.utils import doc_id_of
+from app.utils import PROJECT_ROOT, doc_id_of
 
 # ─────────────────────────────────────────────────────────────
 # TEST QUERIES
@@ -151,24 +151,57 @@ LEGACY_K = 5   # hit@5 / MRR@5 over chunks: the definition used in every logged 
 DEEP_K = 10    # nDCG@10 / recall@10 over distinct papers
 
 
-def load_labelled_queries(path: str = EVAL_QUERIES_PATH, split: str | None = None) -> list[dict]:
-    """Return [{"q", "expected": [doc_id, ...], "level", "slice", "split"}] with paper keys resolved.
+JUDGMENTS_PATH = os.path.join(PROJECT_ROOT, "judgments", "v2.jsonl")
+RELEVANT_GRADE = 2   # 2 = answers the question, 1 = related but does not answer, 0 = not relevant
 
+
+def load_judgments(path: str = JUDGMENTS_PATH) -> dict[tuple[str, str], dict]:
+    """{(question id, doc_id): judgment}; later lines override earlier ones (re-judging a pair)."""
+    out: dict[tuple[str, str], dict] = {}
+    if path and os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    j = json.loads(line)
+                    out[(j["qid"], j["doc_id"])] = j
+    return out
+
+
+def load_labelled_queries(path: str = EVAL_QUERIES_PATH, split: str | None = None,
+                          judgments_path: str | None = JUDGMENTS_PATH, include_unlabelled: bool = False) -> list[dict]:
+    """Return [{"id", "q", "expected": [doc_id, ...], "level", "slice", "split"}].
+
+    expected = hand labels (keys of "papers", or literal doc_ids) + pooled judgments graded >= RELEVANT_GRADE,
+    minus labels a judgment downgraded. Questions left with nothing expected are dropped (not yet labelled)
+    unless include_unlabelled (the judging pool needs them). "hand_labels" keeps the hand-labelled subset.
     split filters on the optional "split" field ("dev" / "test"); None returns every question.
     """
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
-    papers = data["papers"]
-    out = [
-        {
+    papers = data.get("papers", {})
+    judged = load_judgments(judgments_path) if judgments_path else {}
+    by_q: dict[str, dict[str, int]] = {}
+    for (qid, doc_id), j in judged.items():
+        by_q.setdefault(qid, {})[doc_id] = j["grade"]
+
+    out = []
+    for n, item in enumerate(data["queries"], 1):
+        qid = item.get("id", f"Q{n:03d}")
+        grades = by_q.get(qid, {})
+        expected = [papers.get(key, key) for key in item.get("expected", [])]
+        expected = [d for d in expected if grades.get(d, RELEVANT_GRADE) >= RELEVANT_GRADE]
+        expected += sorted(d for d, g in grades.items() if g >= RELEVANT_GRADE and d not in expected)
+        if not expected and not include_unlabelled:
+            continue
+        out.append({
+            "id": qid,
             "q": item["q"],
-            "expected": [papers[key] for key in item["expected"]],
+            "expected": expected,
+            "hand_labels": [papers.get(key, key) for key in item.get("expected", [])],
             "level": item.get("level", "easy"),
             "slice": item.get("slice", "legacy"),
             "split": item.get("split"),
-        }
-        for item in data["queries"]
-    ]
+        })
     return [x for x in out if split is None or x["split"] == split]
 
 

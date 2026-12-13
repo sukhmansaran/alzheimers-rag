@@ -170,6 +170,23 @@ it to held-out questions; `--only a,b` runs a subset. The corpus and label-file 
 run. Current reading: the full progression is significant, individual steps are not yet resolvable with 15
 hard questions; see [tests/eval_results.md](tests/eval_results.md) and [PLAN.md](PLAN.md).
 
+### Pooled judging
+
+Hand labels only name the papers a question was written from; in a 448-paper corpus other papers answer it too,
+and a correct retrieval would count as a miss. Every variant's top 10 for every question is pooled and judged once:
+
+```bash
+python -m app.judge pool --depth 5   # unjudged pairs from every variant's top 5 → processed/judge_pool.json
+python -m app.judge serve     # judging page at http://127.0.0.1:8001 (keys 2 / 1 / 0, ← →)
+python -m app.judge status    # progress, and how much of each variant's pool is judged
+```
+
+The page is blind: it never shows which system retrieved a paper, and candidates are shuffled. Grades:
+2 = answers the question (counts as correct), 1 = related, 0 = not relevant. Verdicts go to
+`judgments/v2.jsonl` (question id, paper id, grade, note; committed). The evaluation and ablation merge them
+automatically and record the file's hash. Re-run `pool` after adding questions or variants, or with the default
+depth 10 once the top 5 is done (needed for nDCG@10 / recall@10); only unjudged pairs appear.
+
 ## CI
 
 GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every push to `master` and on pull requests:
@@ -183,6 +200,7 @@ The full `python -m app.evaluate` suite needs Ollama and the ingested corpus, so
 
 ```
 ├── corpus/             # Manifests: paper IDs + metadata, no text (live.jsonl, frozen v2.jsonl, ...)
+├── judgments/          # Pooled relevance verdicts (v2.jsonl): ids + grades
 ├── data/               # Source PDFs + data/epmc/ fetched text (not tracked)
 ├── processed/          # chunks.json + embeddings.faiss (generated)
 ├── app/
@@ -196,8 +214,10 @@ The full `python -m app.evaluate` suite needs Ollama and the ingested corpus, so
 │   ├── evaluate.py     # Labelled retrieval + answer + safety evaluation
 │   ├── ablation.py     # Retrieval variants on the labelled set, with CIs + paired tests
 │   ├── stats.py        # Bootstrap CIs and paired bootstrap test
+│   ├── judge.py        # Pooled relevance judging: pool / serve / status
 │   ├── api.py          # FastAPI server (+ serves the web UI)
 │   ├── static/index.html # Web UI (single page, no build step)
+│   ├── static/judge.html # Judging page (python -m app.judge serve)
 │   ├── main.py         # CLI entry point
 │   └── utils.py        # Text cleaning, section detection, chunking
 ├── tests/

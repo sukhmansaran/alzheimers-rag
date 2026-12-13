@@ -43,14 +43,16 @@ Ingestion (`app/sources/`):
 - [x] Manifest committed (`corpus/live.jsonl`, no text); `python -m app.ingest --manifest corpus/<name>.jsonl`;
       `python -m app.corpus build|fetch|stats|freeze`
 - [x] Embedding cache keyed by chunk hash so re-ingest is incremental
-- [ ] Freeze `corpus/v2` (~300–500 papers) once the scope is agreed; manifest hash is recorded in index_meta.json
-      and every ablation result (done)
+- [x] Freeze `corpus/v2`: 442 manifest records + 13 PDFs = 448 papers, 3,332 chunks (manifest sha256 359a89d71bc5).
+      The manifest hash is recorded in index_meta.json and every ablation result
 
 Labelled set:
-- [ ] ~200 questions (≥80 hard), split ~60 dev / ~140 test; schema gains `split`
+- [ ] ~200 questions (≥80 hard), split ~60 dev / ~140 test; schema has `id`, `split` and literal doc_ids (done)
 - [ ] LLM may draft questions from sampled papers; every question verified against paper text by hand
-- [ ] Pooled judging: top-10 from every ablation system per question, judged, to catch papers that also
-      answer a question (otherwise correct retrievals score as misses at 500 papers)
+- [x] Pooled judging tool: `python -m app.judge pool | serve | status`; blind page; verdicts in judgments/v2.jsonl,
+      merged into labels automatically
+- [ ] Judge the pool for the 44 legacy questions (fixes the 448-paper lower bound)
+- [ ] Judge the pool for the new questions
 - [ ] Report metrics split by access level (full text gives ~13 chunks/paper, abstract 1 → length bias)
 
 Then:

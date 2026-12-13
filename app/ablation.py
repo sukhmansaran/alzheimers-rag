@@ -31,9 +31,11 @@ from sentence_transformers import CrossEncoder, SentenceTransformer
 
 from app.evaluate import (
     EVAL_QUERIES_PATH,
+    JUDGMENTS_PATH,
     METRIC_LABELS,
     METRICS,
     eval_labelled_retrieval,
+    load_judgments,
     load_labelled_queries,
 )
 from app.ingest import EMBED_MODEL, HF_TOKEN, INDEX_META_PATH, QUERY_INSTRUCTION
@@ -120,15 +122,11 @@ def _build_index(model, chunks: list[dict]) -> faiss.Index:
     return index
 
 
-def run(variants: list[Variant], split: str | None = None) -> dict:
-    bge_model, bge_index, chunks = load_retriever()
-    queries = load_labelled_queries(split=split)
-    if not queries:
-        raise SystemExit(f"No labelled questions for split={split!r}")
-
+def build_searchers(variants: list[Variant], chunks: list[dict], bge_model, bge_index) -> dict:
+    """{variant name: search(query, k) -> results}, sharing models and indexes between variants."""
     models = {EMBED_MODEL: (bge_model, bge_index)}
     cross_encoder = None
-    results = {}
+    searchers = {}
     for v in variants:
         if v.embed_model not in models:
             print(f"Building in-memory index with {v.embed_model} ...")
@@ -140,17 +138,33 @@ def run(variants: list[Variant], split: str | None = None) -> dict:
             cfg = replace(cfg, reranker=cross_encoder)
         model, index = models[v.embed_model]
 
-        def search_fn(q, model, index, chunks, k, _cfg=cfg):
-            return search(q, model, index, chunks, k=k, config=_cfg)
+        def searcher(q, k, _m=model, _i=index, _cfg=cfg):
+            return search(q, _m, _i, chunks, k=k, config=_cfg)
 
-        print(f"Running {v.name} ...")
-        results[v.name] = eval_labelled_retrieval(model, index, chunks, search_fn=search_fn, verbose=False,
-                                                  queries=queries)
+        searchers[v.name] = searcher
+    return searchers
 
+
+def run(variants: list[Variant], split: str | None = None) -> dict:
+    bge_model, bge_index, chunks = load_retriever()
+    queries = load_labelled_queries(split=split)
+    if not queries:
+        raise SystemExit(f"No labelled questions for split={split!r}")
+
+    results = {}
+    for name, searcher in build_searchers(variants, chunks, bge_model, bge_index).items():
+        print(f"Running {name} ...")
+        results[name] = eval_labelled_retrieval(
+            None, None, chunks, search_fn=lambda q, _m, _i, _c, k, _s=searcher: _s(q, k), verbose=False,
+            queries=queries)
+
+    judgments = os.path.exists(JUDGMENTS_PATH)
     return {
         "corpus": {**corpus_fingerprint(chunks), **_index_manifest()},
         "eval_set": {"path": os.path.relpath(EVAL_QUERIES_PATH, PROJECT_ROOT).replace(os.sep, "/"),
-                     "sha256": _file_sha(EVAL_QUERIES_PATH), "split": split or "all", "questions": len(queries)},
+                     "sha256": _file_sha(EVAL_QUERIES_PATH), "split": split or "all", "questions": len(queries),
+                     "judgments_sha256": _file_sha(JUDGMENTS_PATH) if judgments else None,
+                     "judgments": len(load_judgments()) if judgments else 0},
         "variants": variants,
         "results": results,
     }
@@ -174,7 +188,9 @@ def render_markdown(out: dict) -> str:
         f"- Corpus: {c['papers']} papers, {c['chunks']} chunks (sha256 {c['sha256']}); "
         + (f"manifest `{c['manifest']}` (sha256 {c['manifest_sha256']}) + PDFs in data/" if c.get("manifest")
            else "PDFs in data/ only"),
-        f"- Labelled set: `{e['path']}` (sha256 {e['sha256']}), split `{e['split']}`, {e['questions']} questions",
+        f"- Labelled set: `{e['path']}` (sha256 {e['sha256']}), split `{e['split']}`, {e['questions']} questions; "
+        + (f"{e['judgments']} pooled judgments (sha256 {e['judgments_sha256']})" if e.get("judgments")
+           else "no pooled judgments (labels name the original 13 papers only)"),
         "- Values: mean [95% bootstrap CI], resampling questions (10,000 resamples, seed 0)",
         f"- Δ columns: paired bootstrap against `{BASELINE}` (difference [95% CI], two-sided p, "
         "and how many questions the two systems score differently)",

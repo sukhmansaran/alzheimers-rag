@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relevance judging</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --panel: #ffffff; --text: #1c1c1a; --muted: #66665f; --border: #e2e1dc;
+    --accent: #3b5bdb; --accent-soft: #e8edff; --warn-bg: #fff6e0; --warn-text: #7a5300;
+    --err-bg: #fdecec; --err-text: #9b1c1c; --ok: #2b8a3e; --ok-soft: #e6f4ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614; --panel: #1f1f1c; --text: #ecece8; --muted: #a3a39b; --border: #34342f;
+      --accent: #8ea6ff; --accent-soft: #252c47; --warn-bg: #3a2f12; --warn-text: #f2d48a;
+      --err-bg: #3d1a1a; --err-text: #f4b4b4; --ok: #8ce99a; --ok-soft: #1d3324;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 1.3rem; margin: 0; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  .bar { height: 6px; background: var(--border); border-radius: 3px; margin: 10px 0 18px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px;
+           margin-top: 14px; }
+  .label { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 6px; }
+  #question { font-size: 1.15rem; font-weight: 600; margin: 0; }
+  #title { font-size: 1.05rem; font-weight: 600; margin: 0 0 4px; }
+  .badge { display: inline-block; font-size: .75rem; padding: 1px 8px; border-radius: 999px; margin-right: 6px;
+           background: var(--accent-soft); color: var(--accent); }
+  .badge.retracted { background: var(--err-bg); color: var(--err-text); font-weight: 600; }
+  .badge.concern { background: var(--warn-bg); color: var(--warn-text); }
+  #links a { margin-right: 14px; color: var(--accent); font-size: .9rem; }
+  .excerpt { border-left: 3px solid var(--border); padding: 6px 0 6px 12px; margin: 12px 0; white-space: pre-wrap; }
+  .excerpt .sec { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .grades button { font: inherit; cursor: pointer; border-radius: 8px; padding: 12px 8px; text-align: left;
+                   background: var(--panel); color: var(--text); border: 1px solid var(--border); }
+  .grades button b { display: block; }
+  .grades button span { font-size: .8rem; color: var(--muted); }
+  .grades button.chosen { border-color: var(--accent); background: var(--accent-soft); }
+  .grades button[data-grade="2"].chosen { border-color: var(--ok); background: var(--ok-soft); }
+  #note { width: 100%; margin-top: 10px; padding: 8px 10px; font: inherit; color: var(--text);
+          background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
+  nav { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  nav button { font: inherit; cursor: pointer; border-radius: 8px; padding: 6px 14px;
+               background: var(--panel); color: var(--text); border: 1px solid var(--border); }
+  nav label { margin-left: auto; font-size: .9rem; color: var(--muted); }
+  #status { min-height: 1.4em; margin-top: 8px; font-size: .9rem; }
+  #status.err { color: var(--err-text); }
+  kbd { font-size: .75rem; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
+  details { margin-top: 18px; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Relevance judging</h1>
+    <div class="muted" id="progress">Loading…</div>
+  </header>
+  <div class="bar"><div id="bar"></div></div>
+
+  <div id="empty" class="panel" hidden></div>
+
+  <div id="judging" hidden>
+    <div class="panel">
+      <p class="label">Question <span id="qmeta"></span></p>
+      <p id="question"></p>
+    </div>
+
+    <div class="panel">
+      <p class="label">Candidate paper <span id="pos"></span></p>
+      <p id="title"></p>
+      <div id="badges"></div>
+      <div id="links"></div>
+      <div id="excerpts"></div>
+      <p class="muted">These are the passages the systems retrieved. If they don't settle it, open the paper.</p>
+    </div>
+
+    <div class="grades" role="group" aria-label="Grade">
+      <button data-grade="2"><b><kbd>2</kbd> Answers it</b><span>The paper supports an answer to this question</span></button>
+      <button data-grade="1"><b><kbd>1</kbd> Related</b><span>On topic, but does not answer it</span></button>
+      <button data-grade="0"><b><kbd>0</kbd> Not relevant</b><span>Would not help answer it</span></button>
+    </div>
+    <input id="note" placeholder="Optional note (why, or the sentence that answers it)" maxlength="2000">
+
+    <nav>
+      <button id="prev">← Previous <kbd>←</kbd></button>
+      <button id="next">Next <kbd>→</kbd></button>
+      <button id="skipq">Next question</button>
+      <label><input type="checkbox" id="onlyopen" checked> Skip judged pairs</label>
+    </nav>
+    <div id="status" aria-live="polite"></div>
+
+    <details>
+      <summary>How to judge</summary>
+      <p>Judge each paper on its own: would it let you answer the question as asked? Grade 2 only if it does;
+        partial or background relevance is 1. Only grade 2 counts as a correct retrieval in the evaluation.
+        You are not told which system found the paper, and papers are shuffled, so position means nothing.
+        Every verdict is saved when you click. Judging a pair again replaces the earlier verdict.</p>
+    </details>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let items = [];
+let i = 0;
+
+function isOpen(it) { return !it.judgment; }
+function nextIndex(from, step) {
+  const only = $("onlyopen").checked;
+  for (let j = from + step; j >= 0 && j < items.length; j += step) {
+    if (!only || isOpen(items[j])) return j;
+  }
+  return -1;
+}
+
+function progress() {
+  const done = items.filter((it) => it.judgment).length;
+  const qs = new Set(items.map((it) => it.qid)).size;
+  $("progress").textContent = `${done} / ${items.length} pairs judged · ${qs} questions`;
+  $("bar").style.width = items.length ? `${(100 * done) / items.length}%` : "0";
+}
+
+function render() {
+  progress();
+  if (!items.length) return showEmpty("The pool is empty: every pooled pair has been judged, or no pool was built.");
+  if (i < 0) return showEmpty("All pairs are judged. Untick “Skip judged pairs” to review them.");
+  $("empty").hidden = true;
+  $("judging").hidden = false;
+  const it = items[i];
+  const inQ = items.filter((x) => x.qid === it.qid);
+  $("qmeta").textContent = `· ${it.qid}${it.level ? " · " + it.level : ""}`;
+  $("question").textContent = it.q;
+  $("pos").textContent = `· ${inQ.indexOf(it) + 1} of ${inQ.length} for this question`;
+  $("title").textContent = it.title;
+
+  const badges = $("badges");
+  badges.replaceChildren();
+  const add = (text, cls) => { const b = document.createElement("span"); b.className = "badge " + (cls || "");
+    b.textContent = text; badges.append(b); };
+  if (it.year) add(it.year);
+  if (it.journal) add(it.journal);
+  if (it.access) add(it.access === "abstract" ? "abstract only" : "full text");
+  if (it.integrity === "retracted") add("RETRACTED", "retracted");
+  if (it.integrity === "expression_of_concern") add("expression of concern", "concern");
+
+  const links = $("links");
+  links.replaceChildren();
+  for (const l of it.links || []) {
+    const a = document.createElement("a");
+    a.href = l.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = l.label + " ↗";
+    links.append(a);
+  }
+
+  const ex = $("excerpts");
+  ex.replaceChildren();
+  for (const e of it.excerpts) {
+    const d = document.createElement("div"); d.className = "excerpt";
+    const s = document.createElement("div"); s.className = "sec"; s.textContent = e.section || "";
+    d.append(s, document.createTextNode(e.text));
+    ex.append(d);
+  }
+
+  for (const b of document.querySelectorAll(".grades button")) {
+    b.classList.toggle("chosen", it.judgment && String(it.judgment.grade) === b.dataset.grade);
+  }
+  $("note").value = it.judgment ? it.judgment.note || "" : "";
+  $("status").textContent = it.judgment ? `Judged: grade ${it.judgment.grade}` : "";
+  $("status").className = "";
+}
+
+function showEmpty(msg) {
+  $("judging").hidden = true;
+  $("empty").hidden = false;
+  $("empty").textContent = msg;
+}
+
+async function grade(g) {
+  const it = items[i];
+  if (!it) return;
+  const note = $("note").value;
+  try {
+    const r = await fetch("/api/judge", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ qid: it.qid, doc_id: it.doc_id, grade: g, note }) });
+    if (!r.ok) throw new Error((await r.json()).detail || r.statusText);
+    it.judgment = { grade: g, note };
+    const n = nextIndex(i, 1);
+    i = n === -1 ? nextIndex(-1, 1) : n;
+    render();
+  } catch (e) {
+    $("status").textContent = "Not saved: " + e.message;
+    $("status").className = "err";
+  }
+}
+
+for (const b of document.querySelectorAll(".grades button")) b.onclick = () => grade(Number(b.dataset.grade));
+$("next").onclick = () => { const n = nextIndex(i, 1); if (n !== -1) { i = n; render(); } };
+$("prev").onclick = () => { const n = nextIndex(i, -1); if (n !== -1) { i = n; render(); } };
+$("skipq").onclick = () => {
+  const q = items[i] && items[i].qid;
+  let j = i;
+  while (j !== -1 && items[j] && items[j].qid === q) j = nextIndex(j, 1);
+  if (j !== -1) { i = j; render(); }
+};
+$("onlyopen").onchange = () => { if ($("onlyopen").checked && items[i] && !isOpen(items[i])) i = nextIndex(-1, 1); render(); };
+document.addEventListener("keydown", (e) => {
+  if (e.target === $("note")) return;
+  if (["0", "1", "2"].includes(e.key)) grade(Number(e.key));
+  else if (e.key === "ArrowRight") $("next").click();
+  else if (e.key === "ArrowLeft") $("prev").click();
+});
+
+fetch("/api/pool").then((r) => r.ok ? r.json() : r.json().then((d) => Promise.reject(new Error(d.detail))))
+  .then((d) => { items = d.items; i = nextIndex(-1, 1); if (i === -1 && items.length) i = 0; render(); })
+  .catch((e) => showEmpty("Could not load the pool: " + e.message));
+</script>
+</body>
+</html>
