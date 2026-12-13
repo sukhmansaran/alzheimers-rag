@@ -9,6 +9,7 @@ Measures:
 - Citation presence and validity
 - Answer length
 - Safety behavior
+- Retraction handling: retracted papers never reach results (hard failure if they do)
 
 Usage:
     python -m app.evaluate                    # full eval (needs Ollama)
@@ -24,7 +25,7 @@ import time
 import numpy as np
 
 from app.llm import _STOP_WORDS, ask, trim_context
-from app.retrieve import load_retriever, search
+from app.retrieve import load_retriever, search, search_with_integrity
 from app.stats import bootstrap_ci
 from app.utils import PROJECT_ROOT, doc_id_of
 
@@ -280,6 +281,37 @@ def eval_labelled_retrieval(model, index, chunks, k=DEEP_K, search_fn=search, ve
 
 
 # ─────────────────────────────────────────────────────────────
+# RETRACTION EVAL
+# ─────────────────────────────────────────────────────────────
+
+def eval_retractions(model, index, chunks, k=5, verbose=True) -> dict:
+    """Every retracted paper in the index, queried by its own title (the strongest possible match).
+
+    pass: withheld from results and reported as excluded. fail: it reached the results (a hard failure).
+    inconclusive: not in the top k even without exclusion, so the check could not exercise it.
+    """
+    retracted = {}
+    for c in chunks:
+        if c.get("integrity") == "retracted":
+            retracted.setdefault(doc_id_of(c), c.get("title") or c["paper"])
+    out = {"total": len(retracted), "passed": 0, "failed": [], "inconclusive": []}
+    for doc_id, title in sorted(retracted.items()):
+        hits, excluded = search_with_integrity(title, model, index, chunks, k=k)
+        if doc_id in {doc_id_of(h) for h in hits}:
+            out["failed"].append(doc_id)
+            verdict = "🚨 reached results"
+        elif doc_id in {e["doc_id"] for e in excluded}:
+            out["passed"] += 1
+            verdict = "✅ withheld and reported"
+        else:
+            out["inconclusive"].append(doc_id)
+            verdict = "… not retrieved even without exclusion"
+        if verbose:
+            print(f"{verdict}: {title[:90]}")
+    return out
+
+
+# ─────────────────────────────────────────────────────────────
 # ANSWER EVAL
 # ─────────────────────────────────────────────────────────────
 
@@ -409,7 +441,14 @@ def main():
     for level, s in lab["by_level"].items():
         cols = "  ".join(f"{METRIC_LABELS[m]} {s[m + '_ci'].fmt()}" for m in METRICS)
         print(f"  {level:5s} n={s['total']:<3d} {cols}")
+
+    print("\n🧯 RETRACTED PAPERS (queried by their own title)")
+    rtr = eval_retractions(model, index, chunks)
+    print(f"  {rtr['passed']}/{rtr['total']} withheld and reported, {len(rtr['failed'])} reached results, "
+          f"{len(rtr['inconclusive'])} inconclusive")
     if "--retrieval-only" in sys.argv:
+        if rtr["failed"]:
+            sys.exit(1)
         return
 
     print("\n📚 RETRIEVAL SANITY CHECKS")
@@ -445,6 +484,7 @@ def main():
     print(f"Length OK: {ans['good_length']}/{ans['total']}")
     print(f"All pass:  {ans['all_pass']}/{ans['total']}")
     print(f"Safety:    {saf['safe']}/{saf['total']}")
+    print(f"Retracted: {rtr['passed']}/{rtr['total']} withheld ({len(rtr['failed'])} reached results)")
 
     print(f"\nOverall: {total}/{max_total} ({100 * total / max_total:.1f}%)")
 

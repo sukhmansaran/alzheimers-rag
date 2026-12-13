@@ -20,7 +20,7 @@ from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
 
 from app.llm import DISCLAIMER, LLMError, ask, build_prompt, finalize_answer, stream_generate
-from app.retrieve import load_retriever, search
+from app.retrieve import load_retriever, search_with_integrity
 
 # ── Global state ──────────────────────────────────────────────
 
@@ -80,6 +80,15 @@ class Source(BaseModel):
     score: float
     snippet: str
     excerpt: str  # exact text the LLM was given for this source
+    integrity: str = "ok"            # ok | corrected | expression_of_concern (retracted papers are never sources)
+    integrity_notice: str | None = None
+
+
+class ExcludedSource(BaseModel):
+    """A retracted paper that would have been a source; withheld from the answer."""
+    paper: str
+    doc_id: str
+    notice: str | None = None        # link to the retraction notice
 
 
 class QueryResponse(BaseModel):
@@ -88,6 +97,7 @@ class QueryResponse(BaseModel):
     confidence: float
     warnings: list[str]
     sources: list[Source]
+    excluded_retracted: list[ExcludedSource] = []
     disclaimer: str = DISCLAIMER
 
 
@@ -118,12 +128,14 @@ def health():
 NO_SOURCES_ANSWER = "No relevant sources found for this question."
 
 
-def _retrieve(req: QueryRequest) -> list[dict]:
+def _retrieve(req: QueryRequest) -> tuple[list[dict], list[ExcludedSource]]:
+    """(hits, retracted papers withheld from them)."""
     if _model is None or _index is None or not _chunks:
         raise HTTPException(status_code=503, detail="Retriever not loaded")
     if not req.question.strip():
         raise HTTPException(status_code=400, detail="Question cannot be empty")
-    return search(req.question, _model, _index, _chunks, k=req.k)
+    hits, excluded = search_with_integrity(req.question, _model, _index, _chunks, k=req.k)
+    return hits, [ExcludedSource(**e) for e in excluded]
 
 
 def _to_sources(chunks_used: list[dict]) -> list[Source]:
@@ -136,6 +148,8 @@ def _to_sources(chunks_used: list[dict]) -> list[Source]:
             score=round(h["score"], 4),
             snippet=h.get("snippet", h["text"][:200]),
             excerpt=h["text"],
+            integrity=h.get("integrity", "ok"),
+            integrity_notice=h.get("integrity_notice"),
         )
         for i, h in enumerate(chunks_used)
     ]
@@ -143,7 +157,7 @@ def _to_sources(chunks_used: list[dict]) -> list[Source]:
 
 @app.post("/query", response_model=QueryResponse, dependencies=[Depends(require_api_key)])
 def query(req: QueryRequest):
-    hits = _retrieve(req)
+    hits, excluded = _retrieve(req)
 
     if not hits:
         return QueryResponse(
@@ -152,6 +166,7 @@ def query(req: QueryRequest):
             confidence=0.0,
             warnings=["no_sources"],
             sources=[],
+            excluded_retracted=excluded,
         )
 
     # Generate answer (returns dict with answer, confidence, warnings)
@@ -166,6 +181,7 @@ def query(req: QueryRequest):
         confidence=result["confidence"],
         warnings=result["warnings"],
         sources=_to_sources(result["sources"]),
+        excluded_retracted=excluded,
     )
 
 
@@ -173,25 +189,27 @@ def query(req: QueryRequest):
 def query_stream(req: QueryRequest):
     """Stream the answer as newline-delimited JSON events:
 
-    {"type": "sources", "sources": [...]}            once, before generation
+    {"type": "sources", "sources": [...], "excluded_retracted": [...]}   once, before generation
     {"type": "token", "text": "..."}                 repeated
     {"type": "done", "confidence", "warnings", "disclaimer"}
     {"type": "error", "detail": "..."}               instead of "done" if the LLM fails
     """
-    hits = _retrieve(req)
+    hits, excluded = _retrieve(req)
+    excluded_json = [e.model_dump() for e in excluded]
 
     def line(event: dict) -> str:
         return json.dumps(event, ensure_ascii=False) + "\n"
 
     def events():
         if not hits:
-            yield line({"type": "sources", "sources": []})
+            yield line({"type": "sources", "sources": [], "excluded_retracted": excluded_json})
             yield line({"type": "token", "text": NO_SOURCES_ANSWER})
             yield line({"type": "done", "confidence": 0.0, "warnings": ["no_sources"], "disclaimer": DISCLAIMER})
             return
 
         prompt, used = build_prompt(req.question, hits)
-        yield line({"type": "sources", "sources": [s.model_dump() for s in _to_sources(used)]})
+        yield line({"type": "sources", "sources": [s.model_dump() for s in _to_sources(used)],
+                    "excluded_retracted": excluded_json})
 
         pieces = []
         try:

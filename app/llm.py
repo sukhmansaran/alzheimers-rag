@@ -126,12 +126,19 @@ def trim_context(chunks: list[dict]) -> list[dict]:
     return selected
 
 
+# Papers under an expression of concern stay in context, labelled (retracted papers never get here; see retrieve.py)
+CONCERN_MARK = " [EXPRESSION OF CONCERN]"
+
+
 def build_prompt(query: str, hits: list[dict]) -> tuple[str, list[dict]]:
     """Return (prompt, sources) where sources[n-1] is the excerpt numbered [n] in the prompt."""
     trimmed = trim_context(hits)
 
+    def mark(c: dict) -> str:
+        return CONCERN_MARK if c.get("integrity") == "expression_of_concern" else ""
+
     context = "\n\n".join([
-        f"[{i+1}] ({c['paper']} - {c['section']}): {c['text']}"
+        f"[{i+1}] ({c['paper']} - {c['section']}){mark(c)}: {c['text']}"
         for i, c in enumerate(trimmed)
     ])
 
@@ -149,6 +156,7 @@ Instructions:
 - After each claim, add the source number in brackets, e.g. [1], [2]
 - Only use information from the sources above
 - If asked about personal medical decisions, say "consult a healthcare professional"
+- If a source is marked {CONCERN_MARK.strip()}, say so whenever you use it
 
 Example format:
 - Amyloid-beta plaques are a key hallmark of Alzheimer's disease [1].

@@ -68,15 +68,19 @@ Already visible: the first 442-paper live manifest contains 2 retracted papers (
 that came in through an ordinary citation-sorted search. PubMed's own markers are stored per record.
 
 
-- [ ] `app/retractions.py`: status per DOI from Crossref (Retraction Watch data), cross-checked with
-      PubMed "Retracted Publication" type. Statuses: `retracted`, `expression_of_concern`, `corrected`, `ok`
-- [ ] Re-check every paper on every cron run (papers get retracted after ingest)
-- [ ] Retracted chunks excluded from LLM context by default; UI/API report "N retracted sources excluded"
+- [x] `app/retractions.py`: status per DOI from Crossref (publisher + Retraction Watch), cross-checked with
+      PubMed. Statuses: `retracted`, `expression_of_concern`, `corrected`, `ok` (+ `verified` flag). Stored in
+      corpus/integrity.jsonl, apart from the frozen manifest. v2: 2 retracted, 19 corrected, 11 unverified
+      (the 2026 preprints: unknown to Crossref and PubMed); sources agree on every retraction
+- [x] Re-check every paper weekly (.github/workflows/integrity.yml → PR on status change; file only changes
+      when a status does)
+- [x] Retracted chunks excluded from LLM context by default; UI/API report "N retracted sources excluded"
       with a link to the notice. Expressions of concern stay in, flagged.
 - [ ] "Cites a retracted paper" shown as a flag (Europe PMC / OpenAlex references), **not** a down-weight
       by default: many citations of retracted work are critiques. Down-weighting only as a measured arm.
-- [ ] Corpus deliberately includes known cases (Lesné Aβ*56, simufilam papers) as abstract-only records
-- [ ] Retraction eval in `evaluate.py`: hard pass/fail, like safety
+- [ ] Known cases (Lesné Aβ*56, simufilam papers) as abstract-only records: needs a corpus version after v2
+      (v2 is frozen); decide whether they go in v3 or a separate integrity-test manifest
+- [x] Retraction eval in `evaluate.py`: hard pass/fail, like safety
 - [ ] Blog post 2
 
 ## Phase 3: knowledge graph as an ablation row

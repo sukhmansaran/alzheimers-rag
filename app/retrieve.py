@@ -17,6 +17,7 @@ from sentence_transformers import SentenceTransformer
 
 from app.bm25 import BM25
 from app.ingest import CHUNKS_PATH, EMBED_MODEL, INDEX_META_PATH, INDEX_PATH, QUERY_INSTRUCTION
+from app.retractions import apply_integrity, load_integrity
 from app.utils import doc_id_of
 
 load_dotenv()
@@ -55,12 +56,15 @@ class RetrievalConfig:
     prefix, removed because it pulled off-topic questions toward the corpus).
     reranker: optional CrossEncoder; when set, candidates are ordered by its score instead of
     by fusion, then section weights, filters, dedup and diversify apply as usual.
+    exclude_retracted drops chunks whose integrity status (corpus/integrity.jsonl, applied at load) is
+    "retracted"; search_with_integrity reports which ones would otherwise have been returned.
     """
     hybrid: bool = True
     query_instruction: str = QUERY_INSTRUCTION
     query_prefix: str = ""
     min_score: float = MIN_SCORE
     reranker: object | None = None
+    exclude_retracted: bool = True   # retracted papers never reach results or the LLM (see app/retractions.py)
 
 
 DEFAULT_CONFIG = RetrievalConfig()
@@ -86,6 +90,7 @@ def load_retriever():
         chunks = json.load(f)
     for c in chunks:  # indexes built before doc_id existed
         c.setdefault("doc_id", doc_id_of(c))
+    apply_integrity(chunks, load_integrity())  # live retraction status; the corpus itself stays frozen
     if index.ntotal != len(chunks):
         raise RuntimeError(
             f"Index has {index.ntotal} vectors but chunks.json has {len(chunks)} chunks — "
@@ -216,23 +221,39 @@ def _is_good_hit(text: str) -> bool:
     return len(text.split()) > 50 and text.lower().count("et al") <= MAX_ET_AL
 
 
-def search(query: str, model, index, chunks, k: int = 5, config: RetrievalConfig = DEFAULT_CONFIG) -> list[dict]:
-    """Full pipeline: hybrid candidates → rerank → relevance/quality filter → dedup → diversify → top-k.
+def _finish(filtered: list[dict], index, k: int) -> list[dict]:
+    diverse = diversify(_dedup_by_embedding(filtered, index))[:k]
+    for i, r in enumerate(diverse):
+        r["rank"] = i + 1
+    return diverse
 
-    Filtering runs before dedup/diversify so a low-quality chunk can't claim a
-    dedup or per-paper slot and then be discarded, taking good chunks with it.
-    Returns [] when nothing clears the relevance floor (e.g. off-topic questions).
-    """
+
+def search_with_integrity(query: str, model, index, chunks, k: int = 5,
+                          config: RetrievalConfig = DEFAULT_CONFIG) -> tuple[list[dict], list[dict]]:
+    """search(), plus the retracted papers that were withheld: [{doc_id, paper, notice}] for every retracted
+    paper that would have been in the top k without exclusion."""
     candidates = _hybrid_candidates(query, model, index, chunks, config)
     if config.reranker is not None:
         candidates = _cross_encoder_order(query, candidates, config.reranker)
     ranked = rerank(candidates)
 
     filtered = [r for r in ranked if r["score"] >= config.min_score and _is_good_hit(r["text"])]
+    if not config.exclude_retracted:
+        return _finish(filtered, index, k), []
 
-    deduped = _dedup_by_embedding(filtered, index)
-    diverse = diversify(deduped)
+    allowed = [r for r in filtered if r.get("integrity") != "retracted"]
+    would_have = [dict(r) for r in _finish(filtered, index, k) if r.get("integrity") == "retracted"]
+    excluded = list({r["doc_id"]: {"doc_id": r["doc_id"], "paper": r.get("title") or r["paper"],
+                                   "notice": r.get("integrity_notice")} for r in would_have}.values())
+    return _finish(allowed, index, k), excluded
 
-    for i, r in enumerate(diverse[:k]):
-        r["rank"] = i + 1
-    return diverse[:k]
+
+def search(query: str, model, index, chunks, k: int = 5, config: RetrievalConfig = DEFAULT_CONFIG) -> list[dict]:
+    """Full pipeline: hybrid candidates → rerank → relevance/quality filter → (drop retracted) → dedup
+    → diversify → top-k.
+
+    Filtering runs before dedup/diversify so a low-quality chunk can't claim a
+    dedup or per-paper slot and then be discarded, taking good chunks with it.
+    Returns [] when nothing clears the relevance floor (e.g. off-topic questions).
+    """
+    return search_with_integrity(query, model, index, chunks, k, config)[0]
