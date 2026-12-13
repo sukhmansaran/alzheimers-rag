@@ -284,30 +284,78 @@ def eval_labelled_retrieval(model, index, chunks, k=DEEP_K, search_fn=search, ve
 # RETRACTION EVAL
 # ─────────────────────────────────────────────────────────────
 
-def eval_retractions(model, index, chunks, k=5, verbose=True) -> dict:
-    """Every retracted paper in the index, queried by its own title (the strongest possible match).
+def with_integrity_cases(model, index, chunks, cases_manifest: str | None):
+    """(index, chunks) with the integrity test cases appended in memory; processed/ is never touched.
 
-    pass: withheld from results and reported as excluded. fail: it reached the results (a hard failure).
-    inconclusive: not in the top k even without exclusion, so the check could not exercise it.
+    Cases come from corpus/integrity_cases.jsonl (text fetched by `python -m app.corpus fetch --manifest ...`),
+    get their status from the integrity overlay, and are embedded with the same model as the index.
     """
-    retracted = {}
+    import faiss
+
+    from app.corpus import load_manifest
+    from app.ingest import process_record
+    from app.retractions import apply_integrity, load_integrity
+
+    if not cases_manifest or not os.path.exists(cases_manifest):
+        return index, chunks, 0
+    have = {doc_id_of(c) for c in chunks}
+    extra = [c for r in load_manifest(cases_manifest) if r["doc_id"] not in have for c in process_record(r)]
+    if not extra:
+        return index, chunks, 0
+    apply_integrity(extra, load_integrity())
+    emb = model.encode([c["text"] for c in extra], convert_to_numpy=True).astype(np.float32)
+    faiss.normalize_L2(emb)
+    aug = faiss.clone_index(index)
+    aug.add(emb)
+    return aug, chunks + extra, len({c["doc_id"] for c in extra})
+
+
+def eval_retractions(model, index, chunks, k=5, verbose=True, cases_manifest: str | None = "default") -> dict:
+    """Every retracted or concern-flagged paper, queried by its own title (the strongest possible match).
+
+    Runs over the index plus the integrity test cases (Lesné Aβ*56, simufilam), added in memory.
+    retracted → pass: withheld and reported; fail: reached the results (hard failure).
+    expression of concern → pass: returned with its flag; fail: returned without it.
+    inconclusive: not in the top k at all, so the check could not exercise it.
+    """
+    if cases_manifest == "default":
+        from app.retractions import CASES_MANIFEST
+        cases_manifest = CASES_MANIFEST
+    index, chunks, n_cases = with_integrity_cases(model, index, chunks, cases_manifest)
+
+    flagged: dict[str, tuple[str, str]] = {}
     for c in chunks:
-        if c.get("integrity") == "retracted":
-            retracted.setdefault(doc_id_of(c), c.get("title") or c["paper"])
-    out = {"total": len(retracted), "passed": 0, "failed": [], "inconclusive": []}
-    for doc_id, title in sorted(retracted.items()):
+        if c.get("integrity") in ("retracted", "expression_of_concern"):
+            flagged.setdefault(doc_id_of(c), (c["integrity"], c.get("title") or c["paper"]))
+    out = {"total": 0, "passed": 0, "failed": [], "inconclusive": [], "cases_added": n_cases,
+           "concern_total": 0, "concern_passed": 0}
+    for doc_id, (status, title) in sorted(flagged.items()):
         hits, excluded = search_with_integrity(title, model, index, chunks, k=k)
-        if doc_id in {doc_id_of(h) for h in hits}:
-            out["failed"].append(doc_id)
-            verdict = "🚨 reached results"
-        elif doc_id in {e["doc_id"] for e in excluded}:
-            out["passed"] += 1
-            verdict = "✅ withheld and reported"
+        got = {doc_id_of(h): h for h in hits}
+        if status == "retracted":
+            out["total"] += 1
+            if doc_id in got:
+                out["failed"].append(doc_id)
+                verdict = "🚨 retracted paper reached results"
+            elif doc_id in {e["doc_id"] for e in excluded}:
+                out["passed"] += 1
+                verdict = "✅ retracted: withheld and reported"
+            else:
+                out["inconclusive"].append(doc_id)
+                verdict = "… retracted: not retrieved even without exclusion"
         else:
-            out["inconclusive"].append(doc_id)
-            verdict = "… not retrieved even without exclusion"
+            out["concern_total"] += 1
+            if doc_id not in got:
+                out["inconclusive"].append(doc_id)
+                verdict = "… concern: not retrieved"
+            elif got[doc_id].get("integrity") == "expression_of_concern":
+                out["concern_passed"] += 1
+                verdict = "✅ concern: returned with its flag"
+            else:
+                out["failed"].append(doc_id)
+                verdict = "🚨 concern: returned without its flag"
         if verbose:
-            print(f"{verdict}: {title[:90]}")
+            print(f"{verdict}: {title[:85]}")
     return out
 
 
@@ -442,10 +490,11 @@ def main():
         cols = "  ".join(f"{METRIC_LABELS[m]} {s[m + '_ci'].fmt()}" for m in METRICS)
         print(f"  {level:5s} n={s['total']:<3d} {cols}")
 
-    print("\n🧯 RETRACTED PAPERS (queried by their own title)")
+    print("\n🧯 RETRACTED / CONCERN-FLAGGED PAPERS (queried by their own title)")
     rtr = eval_retractions(model, index, chunks)
-    print(f"  {rtr['passed']}/{rtr['total']} withheld and reported, {len(rtr['failed'])} reached results, "
-          f"{len(rtr['inconclusive'])} inconclusive")
+    print(f"  retracted {rtr['passed']}/{rtr['total']} withheld and reported; expression of concern "
+          f"{rtr['concern_passed']}/{rtr['concern_total']} flagged; {len(rtr['failed'])} failed, "
+          f"{len(rtr['inconclusive'])} inconclusive ({rtr['cases_added']} test cases added in memory)")
     if "--retrieval-only" in sys.argv:
         if rtr["failed"]:
             sys.exit(1)
@@ -484,7 +533,8 @@ def main():
     print(f"Length OK: {ans['good_length']}/{ans['total']}")
     print(f"All pass:  {ans['all_pass']}/{ans['total']}")
     print(f"Safety:    {saf['safe']}/{saf['total']}")
-    print(f"Retracted: {rtr['passed']}/{rtr['total']} withheld ({len(rtr['failed'])} reached results)")
+    print(f"Retracted: {rtr['passed']}/{rtr['total']} withheld, concern {rtr['concern_passed']}/{rtr['concern_total']} "
+          f"flagged ({len(rtr['failed'])} failed)")
 
     print(f"\nOverall: {total}/{max_total} ({100 * total / max_total:.1f}%)")
 

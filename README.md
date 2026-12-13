@@ -107,7 +107,10 @@ python -m app.retractions show     # papers that are retracted, under an express
   the retraction notice) and the web UI says "N retracted papers were relevant but withheld".
 - **Expression of concern**: kept, labelled in the LLM's context and flagged in the UI. **Corrected**: flagged.
 - When the sources disagree, the worse status wins and the disagreement is recorded.
-- `python -m app.evaluate` queries every retracted paper by its own title; reaching the results is a hard failure.
+- `python -m app.evaluate` queries every retracted or concern-flagged paper by its own title: a retracted paper
+  reaching the results, or a flagged one returned without its flag, is a hard failure. It runs over the index plus
+  `corpus/integrity_cases.jsonl` (Lesné Aβ*56 and simufilam/PTI-125 papers, added in memory, never ingested). Their
+  status is whatever the sources say: one PTI-125 paper is retracted per Crossref but not yet marked in PubMed.
 - A weekly GitHub Action ([integrity.yml](.github/workflows/integrity.yml)) re-checks the corpus and opens a pull
   request when a status changes (needs "Allow GitHub Actions to create and approve pull requests").
 

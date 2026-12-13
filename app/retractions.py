@@ -11,7 +11,7 @@ Status is written to corpus/integrity.jsonl (ids, status, notice DOIs; committed
 but papers get retracted after they are ingested, so this file is re-checked on a schedule and read at load time:
 no re-ingest needed.
 
-    python -m app.retractions check [--manifest corpus/v2.jsonl]   # refresh corpus/integrity.jsonl
+    python -m app.retractions check [--manifest M ...]   # refresh corpus/integrity.jsonl
     python -m app.retractions show                                  # papers that are not "ok"
 
 Statuses, most severe first: retracted > expression_of_concern > corrected > ok.
@@ -29,6 +29,9 @@ from app.sources import europepmc
 from app.utils import PROJECT_ROOT, doc_id_from_filename, get_pdf_paths
 
 INTEGRITY_PATH = os.path.join(PROJECT_ROOT, "corpus", "integrity.jsonl")
+# Known integrity cases (Lesné Aβ*56, simufilam/PTI-125) kept out of the frozen corpus; the retraction eval adds
+# them to the index in memory. Their status is whatever the sources say, never hard-coded.
+CASES_MANIFEST = os.path.join(PROJECT_ROOT, "corpus", "integrity_cases.jsonl")
 CROSSREF = "https://api.crossref.org/works"
 USER_AGENT = "alzheimers-rag (research corpus integrity check)"
 CROSSREF_BATCH = 40          # DOIs per filter query (keeps the URL short)
@@ -74,7 +77,7 @@ def crossref_status(updates: list[dict]) -> tuple[str, list[dict]]:
 
 
 def combine(doc_id: str, doi: str | None, crossref: tuple[str, list[dict]] | None, pubmed: str | None,
-            since: str) -> dict:
+            since: str, pmid: str | None = None) -> dict:
     """One integrity record. The worse of the two sources wins; disagreement is recorded, not hidden.
 
     crossref=None means the DOI was not checked (no DOI); pubmed=None means no PubMed record.
@@ -93,7 +96,7 @@ def combine(doc_id: str, doi: str | None, crossref: tuple[str, list[dict]] | Non
     if crossref is not None and pubmed is not None:
         agree = (cr_status == "retracted") == (pm_status == "retracted")
     return {
-        "doc_id": doc_id, "doi": doi, "status": _worst(cr_status, pm_status),
+        "doc_id": doc_id, "doi": doi, "pmid": pmid, "status": _worst(cr_status, pm_status),
         "crossref_status": cr_status if crossref is not None else None,
         "pubmed_status": pm_status if pubmed is not None else None,
         "agree_on_retraction": agree, "notices": notices, "sources": sources,
@@ -151,7 +154,7 @@ def fetch_pubmed(pmids: list[str], session=None) -> dict[str, str]:
     return out
 
 
-def corpus_papers(manifest: str | None, previous: dict[str, dict] | None = None) -> list[dict]:
+def corpus_papers(manifests: list[str] | str | None, previous: dict[str, dict] | None = None) -> list[dict]:
     """[{doc_id, doi, pmid}] for the PDFs in data/ (if present), every manifest record, and every paper already
     in the overlay (so a run without data/, e.g. in CI, still re-checks the PDFs by DOI)."""
     from app.corpus import load_manifest
@@ -164,10 +167,14 @@ def corpus_papers(manifest: str | None, previous: dict[str, dict] | None = None)
     for path in pdfs:
         d = doc_id_from_filename(path)
         papers[d] = {"doc_id": d, "doi": d[4:] if d.startswith("doi:") else None, "pmid": None}
-    for r in load_manifest(manifest) if manifest else []:
-        papers.setdefault(r["doc_id"], {"doc_id": r["doc_id"], "doi": r.get("doi"), "pmid": r.get("pmid")})
+    if isinstance(manifests, str):
+        manifests = [manifests]
+    for manifest in manifests or []:
+        for r in load_manifest(manifest):
+            papers.setdefault(r["doc_id"], {"doc_id": r["doc_id"], "doi": r.get("doi"), "pmid": r.get("pmid")})
     for d, r in (previous or {}).items():
-        papers.setdefault(d, {"doc_id": d, "doi": r.get("doi"), "pmid": d[5:] if d.startswith("pmid:") else None})
+        papers.setdefault(d, {"doc_id": d, "doi": r.get("doi"),
+                              "pmid": r.get("pmid") or (d[5:] if d.startswith("pmid:") else None)})
     return sorted(papers.values(), key=lambda p: p["doc_id"])
 
 
@@ -183,7 +190,7 @@ def check(papers: list[dict], log=print, previous: dict[str, dict] | None = None
     for p in papers:
         doi = (p.get("doi") or "").lower() or None
         crossref = crossref_status(cr[doi]) if doi and doi in cr else None
-        rec = combine(p["doc_id"], doi, crossref, pm.get(p["pmid"]) if p.get("pmid") else None, today)
+        rec = combine(p["doc_id"], doi, crossref, pm.get(p["pmid"]) if p.get("pmid") else None, today, p.get("pmid"))
         prev = previous.get(p["doc_id"])
         if prev and prev.get("status") == rec["status"] and prev.get("since"):
             rec["since"] = prev["since"]
@@ -249,19 +256,23 @@ def main(argv: list[str] | None = None) -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     index_meta = os.path.join(PROJECT_ROOT, "processed", "index_meta.json")   # not imported: keeps CI light
 
-    default_manifest = None
+    default_manifests = [CASES_MANIFEST] if os.path.exists(CASES_MANIFEST) else []
     if os.path.exists(index_meta):
         with open(index_meta, encoding="utf-8") as f:
             m = json.load(f).get("manifest")
-        default_manifest = os.path.join(PROJECT_ROOT, m) if m else None
+        if m:
+            default_manifests.insert(0, os.path.join(PROJECT_ROOT, m))
     ap = argparse.ArgumentParser(description="Retraction status for every paper in the corpus.")
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check", help="refresh corpus/integrity.jsonl from Crossref + PubMed")
-    c.add_argument("--manifest", default=default_manifest,
-                   help="manifest to check besides data/ PDFs (default: the one the index was built from)")
+    c.add_argument("--manifest", action="append", default=None,
+                   help="manifest(s) to check besides data/ PDFs and papers already in the overlay; repeatable "
+                        "(default: the index's manifest + corpus/integrity_cases.jsonl)")
     c.set_defaults(fn=cmd_check)
     sub.add_parser("show", help="list papers that are not ok").set_defaults(fn=cmd_show)
     args = ap.parse_args(argv)
+    if getattr(args, "manifest", 0) is None:
+        args.manifest = default_manifests
     args.fn(args)
 
 

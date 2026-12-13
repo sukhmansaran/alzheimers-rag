@@ -33,7 +33,7 @@ jobs:
         run: pip install "requests==2.34.2"
 
       - name: Re-check retraction status
-        run: python -m app.retractions check --manifest corpus/v2.jsonl
+        run: python -m app.retractions check --manifest corpus/v2.jsonl --manifest corpus/integrity_cases.jsonl
 
       - name: Open a pull request if any status changed
         env:

@@ -78,8 +78,10 @@ that came in through an ordinary citation-sorted search. PubMed's own markers ar
       with a link to the notice. Expressions of concern stay in, flagged.
 - [ ] "Cites a retracted paper" shown as a flag (Europe PMC / OpenAlex references), **not** a down-weight
       by default: many citations of retracted work are critiques. Down-weighting only as a measured arm.
-- [ ] Known cases (Lesné Aβ*56, simufilam papers) as abstract-only records: needs a corpus version after v2
-      (v2 is frozen); decide whether they go in v3 or a separate integrity-test manifest
+- [x] Known cases in a separate test manifest (corpus/integrity_cases.jsonl, 7 papers: 3 Lesné/Aβ*56,
+      4 simufilam/PTI-125); the retraction eval adds them to the index in memory. Statuses come from the
+      sources: 6 retracted in total, 2 expressions of concern. PTI-125 (Neurobiol Aging 2017) is retracted per
+      Crossref but not marked in PubMed; Front Aging 2023's concern is only in PubMed. Eval: 6/6 withheld, 2/2 flagged
 - [x] Retraction eval in `evaluate.py`: hard pass/fail, like safety
 - [ ] Blog post 2
 

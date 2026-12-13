@@ -121,8 +121,9 @@ def test_eval_retractions_title_query_is_withheld(monkeypatch):
     # toy embedder scores sit below the production floor, so run the check with no floor
     monkeypatch.setattr(ev, "search_with_integrity",
                         lambda q, *a, **kw: real(q, *a, config=RetrievalConfig(min_score=0.0), **kw))
-    out = ev.eval_retractions(m, index, chunks, verbose=False)
-    assert out == {"total": 1, "passed": 1, "failed": [], "inconclusive": []}
+    out = ev.eval_retractions(m, index, chunks, verbose=False, cases_manifest=None)
+    assert (out["total"], out["passed"], out["failed"]) == (1, 1, [])
+    assert (out["concern_total"], out["concern_passed"]) == (1, 1)     # eoc paper returned with its flag
 
 
 def test_check_keeps_since_when_status_unchanged(monkeypatch):
@@ -146,3 +147,25 @@ def test_corpus_papers_without_data_dir_rechecks_previous(monkeypatch):
     papers = rt.corpus_papers(None, {"doi:10.1101/x": {"doi": "10.1101/x"}, "pmid:9": {"doi": None}})
     assert papers == [{"doc_id": "doi:10.1101/x", "doi": "10.1101/x", "pmid": None},
                       {"doc_id": "pmid:9", "doi": None, "pmid": "9"}]
+
+
+def test_integrity_cases_are_added_in_memory_only(tmp_path, monkeypatch):
+    import json
+
+    import app.ingest
+    import app.retractions as rt
+    from app.evaluate import with_integrity_cases
+
+    m, index, chunks = _corpus()
+    manifest = tmp_path / "cases.jsonl"
+    manifest.write_text(json.dumps({"doc_id": "doi:case"}) + "\n" + json.dumps({"doc_id": "doi:good"}) + "\n",
+                        encoding="utf-8")
+    words = " ".join(f"w{i}" for i in range(60))
+    monkeypatch.setattr(app.ingest, "process_record", lambda r: [
+        {"text": f"tau tau {words}", "paper": "case", "doc_id": r["doc_id"], "section": "Abstract"}])
+    monkeypatch.setattr(rt, "load_integrity", lambda: {"doi:case": {"status": "retracted", "notices": []}})
+    n_before = index.ntotal
+    aug, aug_chunks, n = with_integrity_cases(m, index, chunks, str(manifest))
+    assert n == 1                                    # doi:good is already in the index → skipped
+    assert aug.ntotal == n_before + 1 and index.ntotal == n_before
+    assert aug_chunks[-1]["integrity"] == "retracted" and len(chunks) == 3
