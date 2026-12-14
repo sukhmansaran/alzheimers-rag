@@ -97,8 +97,13 @@ that came in through an ordinary citation-sorted search. PubMed's own markers ar
       phi4-mini's answers. Instruction now conditional; regression test added.
 - [x] Re-run with the fixed prompt: no model mentions the marker any more; phi4-mini 0.64 → 0.68, still best.
       qwen3-vl:2b now level with it (p=0.58) and 1.5x faster; the other four significantly worse
-- [ ] LLM relevance judge (`app/llm_judge.py`, qwen3-vl:4b-instruct, not the production model) on 100 pairs:
-      40 with a known answer (hand labels, draft sources, random negatives) to measure agreement, 60 pool pairs
+- [x] LLM relevance judge (`app/llm_judge.py`, qwen3-vl:4b-instruct, not the production model) on 100 pairs:
+      40 with a known answer (hand labels, draft sources, random negatives) to measure agreement, 60 pool pairs.
+      Known positives 30/30 graded 2; random negatives 8/10 graded 0 (one of the two misses is arguably
+      relevant); pool pairs 13 graded 2, 16 graded 1, 31 graded 0; ~23 s per pair
+- [ ] Check the judge where it matters: the known pairs are the easy extremes, pool pairs are near-misses.
+      A person grades ~20 of the pool pairs the judge graded; if they agree, its grade-2 verdicts can count
+      as relevant in the evaluation (kept separate from human judgments, with the judge named)
 - [ ] Claim-level answer judging (does each cited claim follow from its source?), the answer-side counterpart of
       pooled retrieval judging; the current checks cannot rank models on correctness
 
