@@ -112,12 +112,18 @@ def build_sample(n: int, pool: dict, queries: list[dict], chunks: list[dict], fi
     return out
 
 
-def load_verdicts(model: str) -> list[dict]:
-    path = verdicts_path(model)
+def load_verdicts(model: str, path: str | None = None) -> list[dict]:
+    """The latest verdict per (question, paper): a retry after an error replaces the failed row."""
+    path = path or verdicts_path(model)
     if not os.path.exists(path):
         return []
+    latest: dict[tuple[str, str], dict] = {}
     with open(path, encoding="utf-8") as f:
-        return [json.loads(line) for line in f if line.strip()]
+        for line in f:
+            if line.strip():
+                r = json.loads(line)
+                latest[(r["qid"], r["doc_id"])] = r
+    return list(latest.values())
 
 
 def judge_one(it: dict, model: str) -> dict:
@@ -192,7 +198,7 @@ def cmd_run(args) -> None:
     queries = load_labelled_queries(include_unlabelled=True)
     model, index, chunks = load_retriever()
     sample = build_sample(args.n, pool, queries, chunks, _source_chunk_finder(model, index, chunks))
-    done = {(r["qid"], r["doc_id"]) for r in load_verdicts(args.model)}
+    done = {(r["qid"], r["doc_id"]) for r in load_verdicts(args.model) if r["grade"] is not None}  # retry errors
     todo = [it for it in sample if (it["qid"], it["doc_id"]) not in done]
     print(f"Judge {args.model}: {len(sample)} pairs in the sample, {len(todo)} to grade")
     os.makedirs(os.path.dirname(verdicts_path(args.model)), exist_ok=True)

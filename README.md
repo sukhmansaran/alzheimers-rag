@@ -255,6 +255,23 @@ Reading the answers mattered as much as the table:
   One phi4-mini answer cited a mouse study as evidence about brain organoids and still passed the citation check.
   Ranking models on correctness needs claim-level judging.
 
+### LLM relevance judge
+
+Hand-judging the 2,024-pair pool is not realistic, so `python -m app.llm_judge run` has a local model
+(qwen3-vl:4b-instruct, not the production model) grade a 100-pair sample on the same 2 / 1 / 0 scale, output
+constrained to a JSON schema. The sample mixes in 40 pairs with a known answer, and the judge cannot tell which:
+
+| known pairs | agreement |
+|---|---|
+| hand-labelled paper or a drafted question's source paper, graded 2 | 30/30 |
+| random paper that no system retrieved, graded 0 | 8/10 |
+
+One of the two misses is arguably right: a Down syndrome Aβ paper for a question about why amyloid-first fits
+inherited Alzheimer's. The other (a plasma-biomarker paper graded 2 for a broad overview question) is too
+lenient. The known pairs are the easy extremes; the pool pairs are near-misses, so the judge still needs a
+small human spot-check there before its verdicts count in the evaluation. Verdicts and reasons:
+`judgments/llm_<model>.jsonl` (separate from human judgments); report: `tests/llm_judge_<model>.md`.
+
 ## CI
 
 GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every push to `master` and on pull requests:
@@ -284,6 +301,7 @@ The full `python -m app.evaluate` suite needs Ollama and the ingested corpus, so
 │   ├── compare_llms.py # Every installed Ollama model on the same prompts, with CIs + paired tests
 │   ├── stats.py        # Bootstrap CIs and paired bootstrap test
 │   ├── judge.py        # Pooled relevance judging: pool / serve / status
+│   ├── llm_judge.py    # Local LLM relevance judge, checked against pairs with a known answer
 │   ├── retractions.py  # Integrity status (Crossref + PubMed) → corpus/integrity.jsonl
 │   ├── api.py          # FastAPI server (+ serves the web UI)
 │   ├── static/index.html # Web UI (single page, no build step)

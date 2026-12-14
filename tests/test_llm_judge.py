@@ -53,3 +53,16 @@ def test_agreement_counts_known_pairs_and_ignores_errors():
     a = agreement(rows)
     assert a["errors"] == 1 and a["positive_grade2"].mean == 0.5 and a["positive_grade_ge1"].mean == 1.0
     assert a["negative_grade0"].mean == 1.0 and a["pool_grades"] == {2: 1, 1: 0, 0: 0}
+
+
+def test_a_retry_replaces_the_failed_verdict(tmp_path):
+    import json
+
+    from app.llm_judge import load_verdicts
+    path = tmp_path / "v.jsonl"
+    rows = [{"qid": "L01", "doc_id": "d", "grade": None, "error": "unreachable"},
+            {"qid": "L02", "doc_id": "d", "grade": 0, "error": None},
+            {"qid": "L01", "doc_id": "d", "grade": 2, "error": None}]
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    got = {r["qid"]: r["grade"] for r in load_verdicts("m", str(path))}
+    assert got == {"L01": 2, "L02": 0}
